@@ -1,56 +1,72 @@
-Automatizza la gestione receipt per ridurre data entry e errori umani (Serverless + AI)
-Pipeline serverless che automatizza l’elaborazione di scontrini usando Amazon Textract, Lambda, DynamoDB, S3 e SES.
+# Serverless Receipt Processing on AWS
 
-Perchè questo progetto è utile all'azienda?
+**An event-driven AWS pipeline that reads receipts with AI: upload a photo or PDF to S3, and Lambda extracts date, total and merchant with Amazon Textract, stores them in DynamoDB and emails a summary through SES.**
+Cloud learning project by Samuele Selvazzo, built on the AWS Free Tier.
 
-Questo progetto automatizza la gestione dei receipt: quando un utente carica uno scontrino su S3,
-una funzione Lambda usa Amazon Textract per estrarre i dati chiave (data, importo, merchant) e li salva in DynamoDB.
-Infine, Amazon SES invia una email di riepilogo all’utente.  
-È pensato per contabilità, note spese e processi finance ripetitivi.
+> 🇮🇹 La versione italiana è più sotto: [vai all'italiano](#italiano).
 
-- Riduce data entry manuale del 90%, processa 100+ documenti/giorno a 0,001€/unit con Textract AI + DynamoDB.
-- 40h/mese risparmiate su riconciliazioni manuali
+## The problem
 
-Tech Stack
+Expense reports and bookkeeping still mean typing numbers from receipts into spreadsheets: slow, boring and error-prone. Document AI can read the receipt; the cloud can run the whole flow without a server to maintain.
 
-- **AWS S3** – Storage receipt + event trigger
-- **AWS Lambda** – Orchestrazione e automazione
-- **Amazon Textract** – OCR/AI per estrazione dati receipt
-- **Amazon DynamoDB** – Database NoSQL per campi strutturati
-- **Amazon SES** – Invio email riepilogo
-- **AWS IAM** – Ruoli e permessi tra servizi
+## Architecture
 
+```mermaid
+flowchart LR
+    U[User] -->|upload image/PDF| S3[(S3 bucket<br/>incoming/)]
+    S3 -->|ObjectCreated event| L[Lambda<br/>receipt-processor · Python]
+    L -->|extract fields| T[Amazon Textract]
+    T -->|date, total, merchant| L
+    L --> D[(DynamoDB<br/>receipts)]
+    L --> E[Amazon SES<br/>summary email]
+    L -.-> CW[CloudWatch Logs]
+```
 
-Come funziona
+1. A receipt (image or PDF) is uploaded to the `incoming/` prefix of an S3 bucket.
+2. The S3 event triggers the Lambda function.
+3. Lambda calls Textract and extracts the key fields (receipt ID, date, total, merchant).
+4. The fields are saved in the DynamoDB table `receipts` (partition key `receiptId`, sort key `date`).
+5. Lambda sends a summary email through SES.
+6. Executions and errors are visible in CloudWatch.
 
-1. L’utente carica uno scontrino (immagine/PDF) nella cartella `incoming/` del bucket S3.
-2. L’evento S3 attiva una funzione Lambda.
-3. Lambda chiama Textract, estrae i campi principali (ID, data, importo, merchant).
-4. I dati estratti vengono salvati nella tabella DynamoDB `receipts`.
-5. Lambda invia una email tramite SES con il riepilogo del receipt.
-6. L’utente può controllare i log e le esecuzioni da CloudWatch.
+## Setup (high level)
 
+| Step | Service | What |
+|---|---|---|
+| 1 | S3 | Bucket `automated-receipts-<name>` with an `incoming/` prefix |
+| 2 | DynamoDB | Table `receipts`, partition key `receiptId`, sort key `date` |
+| 3 | SES | Verified sender address in a supported region |
+| 4 | IAM | Lambda execution role with least-privilege access to S3, Textract, DynamoDB, SES and CloudWatch Logs |
+| 5 | Lambda | Function `receipt-processor` (Python), table name and email in environment variables |
+| 6 | S3 → Lambda | `ObjectCreated` trigger on `incoming/` |
+| 7 | Test | Upload a sample receipt, check the DynamoDB item and the email |
 
-Setup (High Level)
+## What I learned
 
-1. Creare bucket S3 (`automated-receipts-<nome>` con cartella `incoming/`).
-2. Creare tabella DynamoDB `receipts` con partition key `receiptId` e sort key `date`.
-3. Verificare un indirizzo email in SES (region compatibile).
-4. Creare IAM role per Lambda con permessi S3, Textract, DynamoDB, SES, CloudWatch.
-5. Creare funzione Lambda `receipt-processor` (Python 3.9) con variabili d’ambiente per tabella ed email.
-6. Collegare evento S3 `ObjectCreated` su `incoming/` alla funzione Lambda.
-7. Caricare un receipt di test e verificare DynamoDB + email ricevuta.
+- Event-driven design: services connected by events instead of a running server.
+- IAM roles and least privilege between managed services.
+- Using a managed document-AI service (Textract) and mapping its output to a data model.
+- NoSQL key design in DynamoDB for simple queries by receipt and date.
+- Observability with CloudWatch Logs, and staying inside the Free Tier.
 
+## Status
 
-Risultati & Valore
+Completed as a guided lab, following the "Automated Receipt Processing Tool" tutorial by **TechWithLucy** (YouTube). I rebuilt it on my own AWS account and adapted configuration, naming and documentation. Infrastructure as code (AWS SAM or Terraform) is the natural next step.
 
-- Processa automaticamente receipt caricati su S3 in meno di 2–3 minuti.
-- Riduce l’input manuale di dati fino al 90% in scenari di contabilità / note spese.
-- Scalabilità automatica grazie a Lambda (serverless) e DynamoDB (NoSQL).
-- Progetto realizzato entro i limiti del Free Tier AWS.
+## Stack
 
+AWS S3 · AWS Lambda (Python) · Amazon Textract · Amazon DynamoDB · Amazon SES · AWS IAM · Amazon CloudWatch
 
-Credits
+---
 
-Ispirato al progetto "Automated Receipt Processing Tool" dal canale YouTube **TechWithLucy**.  
-Ho seguito il tutorial e adattato configurazione, documentazione e naming per il mio portfolio.
+## Italiano
+
+**Elaborazione automatica degli scontrini su AWS**, tutta serverless. Carichi la foto o il PDF di uno scontrino su S3, una funzione Lambda usa Amazon Textract per leggere data, importo ed esercente, salva i dati su DynamoDB e manda un'email di riepilogo con SES. Pensato per note spese e contabilità, dove oggi i numeri si ricopiano a mano.
+
+**Cosa ho imparato**. Architettura a eventi, ruoli IAM con permessi minimi, uso di un servizio di AI per i documenti, progettazione delle chiavi su DynamoDB, log su CloudWatch, tutto dentro il Free Tier.
+
+**Crediti**. Progetto guidato, ispirato al tutorial "Automated Receipt Processing Tool" del canale YouTube TechWithLucy. L'ho rifatto sul mio account AWS adattando configurazione, nomi e documentazione.
+
+---
+
+*© 2026 Samuele Selvazzo. Based on a public tutorial by TechWithLucy, credited above.*
