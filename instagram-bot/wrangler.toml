@@ -1,0 +1,28 @@
+name = "instagram-bot"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+# Controlla ogni minuto: pubblicazioni programmate, commenti nuovi, rinnovo token
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Il tuo ID Telegram: il bot te lo dice al primo /start
+OWNER_CHAT_ID = ""
+# Indirizzo pubblico del worker, es. https://instagram-bot.TUONOME.workers.dev
+PUBLIC_URL = ""
+TIMEZONE = "Europe/Rome"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+IG_USERNAME = "_samueleselvazzo_"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "instagram-bot"
+database_id = "INCOLLA_QUI_L_ID_DEL_DATABASE"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "instagram-bot-media"
+
+# Segreti (da impostare con `npx wrangler secret put NOME` o dalla dashboard Cloudflare):
+# TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, GROQ_API_KEY, IG_ACCESS_TOKEN
