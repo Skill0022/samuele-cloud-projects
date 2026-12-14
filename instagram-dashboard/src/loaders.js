@@ -313,3 +313,23 @@
       }];
     }
   });
+
+  dash.calc('collab_ready', {
+    title: 'Pronto per le collaborazioni',
+    description: 'Tre traguardi: Reel a settimana (obiettivo) raggiunti in ciascuna delle ultime 4 settimane complete; visualizzazioni medie degli ultimi 6 Reel almeno 2.000; commenti medi degli ultimi 6 Reel almeno 3.',
+    inputs: ['weekly_posts', 'goals', 'reels'],
+    fn: (weekly_posts, goals, reels) => {
+      const target = (goals[0] && goals[0].reel_settimana) || 3;
+      const last4 = weekly_posts.slice(-5, -1);
+      const okWeeks = last4.filter((w) => w.reel >= target).length;
+      let streak = 0; for (let i = last4.length - 1; i >= 0 && last4[i].reel >= target; i--) streak++;
+      const last6 = reels.filter((r) => r.tipo === 'Reel').sort((a, b) => (a.data < b.data ? 1 : -1)).slice(0, 6);
+      const avg = (k) => last6.length ? last6.reduce((s, r) => s + (r[k] || 0), 0) / last6.length : null;
+      const views = avg('visualizzazioni'), comm = avg('commenti');
+      return [
+        { traguardo: `${target} Reel a settimana per 4 settimane di fila`, valore: `${streak} su 4 settimane`, ok: streak >= 4 },
+        { traguardo: 'Visualizzazioni medie degli ultimi 6 Reel: almeno 2.000', valore: views == null ? '—' : Math.round(views).toLocaleString('it-IT'), ok: views != null && views >= 2000 },
+        { traguardo: 'Commenti medi degli ultimi 6 Reel: almeno 3', valore: comm == null ? '—' : (Math.round(comm * 10) / 10).toLocaleString('it-IT'), ok: comm != null && comm >= 3 }
+      ];
+    }
+  });

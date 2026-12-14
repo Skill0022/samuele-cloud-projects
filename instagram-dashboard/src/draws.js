@@ -503,3 +503,29 @@
     try { await navigator.clipboard.writeText(box ? box.textContent : ''); } catch (e) { ok = false; }
     document.querySelectorAll('#msg-copied').forEach((p) => { p.hidden = !ok; p.textContent = ok ? 'Copiato ✓' : 'Seleziona il testo e copialo a mano'; });
   }));
+
+
+  // ---------- Pronto per le collaborazioni ----------
+  dash.draw('ready', (el) => {
+    const d = dash.data('collab_ready');
+    el.replaceChildren();
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a calcolare i traguardi.');
+    if (d.status !== 'ok' || !d.data) return;
+    d.data.forEach((r) => {
+      const row = document.createElement('div'); row.className = 'ig-row';
+      row.setAttribute('data-source', 'collab_ready'); row.setAttribute('data-where', 'traguardo=' + encodeURIComponent(r.traguardo));
+      const mark = document.createElement('b'); mark.textContent = r.ok ? '✅' : '⬜';
+      const txt = document.createElement('span'); txt.textContent = r.traguardo;
+      const val = document.createElement('span'); val.className = 'ig-muted'; val.textContent = '· adesso: ' + r.valore;
+      row.append(mark, txt, val);
+      el.append(row);
+    });
+  });
+  dash.draw('ready-verdict', (el) => {
+    const d = dash.data('collab_ready');
+    el.classList.remove('ig-good');
+    if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+    const done = d.data.filter((r) => r.ok).length;
+    if (done === d.data.length) { el.textContent = 'Sei pronto: inizia a contattare le attività qui sotto 🚀'; el.classList.add('ig-good'); }
+    else el.textContent = `${done} traguardi su ${d.data.length}: continua a pubblicare con costanza, ci sei quasi.`;
+  });
