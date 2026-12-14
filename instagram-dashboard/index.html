@@ -1,15 +1,18 @@
 <meta name="dash-one-writer">
-<meta name="dash-form" content="dashboard">
+<meta name="dash-form" content="freeform">
 <style>
-  .ig { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .ig { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
   .ig h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
   .ig h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
-  .ig h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .ig h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
   .ig-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .ig-lead { margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
-  .ig-nav { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); }
-  .ig-nav a { color: var(--color-fg-muted); text-decoration: none; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; }
-  .ig-nav a:hover { color: var(--color-fg); }
+  .ig-lead { margin: var(--cds-gap-xs) 0 0; max-width: 75ch; }
+  .ig-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 3; background: var(--color-bg); padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); }
+  .ig-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ig-tab { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; color: var(--color-fg-muted); background: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; }
+  .ig-tab[aria-selected="true"] { color: var(--color-bg); background: var(--color-fg); border-color: var(--color-fg); }
+  .ig-ctl { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ig-ctl label { display: flex; gap: 6px; align-items: center; }
   .ig-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
   .ig-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
   .ig-tile .ig-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; margin: var(--cds-gap-xs) 0; display: block; }
@@ -17,7 +20,8 @@
   .ig-good { color: var(--color-ok); }
   .ig-bad { color: var(--color-bad); }
   .ig-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
-  .ig-chart { position: relative; min-height: 220px; }
+  .ig-stack { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .ig-chart { position: relative; min-height: 200px; }
   .ig-chart svg { display: block; width: 100%; }
   .ig-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
   .ig-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
@@ -27,61 +31,80 @@
   .ig th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
   .ig td.n, .ig th.n { text-align: right; }
   .ig td a { color: inherit; }
-  .ig-badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; }
+  .ig td.cap { white-space: pre-line; min-width: 200px; }
+  .ig-badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; text-decoration: none; }
   .ig-badge.todo { color: var(--color-warn); border-color: currentColor; }
   .ig-badge.ok { color: var(--color-ok); border-color: currentColor; }
   .ig-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
   .ig-idea p { margin: var(--cds-gap-xs) 0; }
   .ig-idea .ig-hook { font-style: italic; }
-  .ig-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); align-items: end; }
-  .ig-form label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .ig-form input, .ig-form textarea { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; }
-  .ig-form textarea { min-height: 60px; resize: vertical; }
-  .ig-btn { font: inherit; cursor: pointer; background: var(--color-fg); color: var(--color-bg); border: 0; border-radius: var(--cds-radius); padding: 8px 14px; }
-  .ig-msg { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); }
   .ig-best { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-weight: 400; }
   .ig-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
-  .ig td.cap { white-space: pre-line; min-width: 220px; }
+  .ig-btn { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; background: var(--color-fg); color: var(--color-bg); border: 0; border-radius: var(--cds-radius); padding: 6px 12px; }
+  .ig-btn.ghost { background: transparent; color: var(--color-fg); border: 1px solid var(--color-border-line); }
+  .ig-input { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 5px 8px; }
+  .ig-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-sm); align-items: end; margin-top: var(--cds-gap-sm); }
+  .ig-form label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ig-goal { display: flex; flex-direction: column; gap: 4px; }
+  .ig-goal .ig-track { height: 8px; border-radius: 999px; background: var(--cds-chart-grid); overflow: hidden; }
+  .ig-goal .ig-fill { height: 100%; border-radius: 999px; background: var(--color-ok); }
+  .ig-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .ig-cal .ig-dow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-align: center; padding: 2px 0; }
+  .ig-day { min-height: 64px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px; font-size: 11px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .ig-day.out { opacity: .35; }
+  .ig-day.today { border-color: var(--color-fg); border-width: 2px; }
+  .ig-day.plan { border-style: dashed; }
+  .ig-day .d { color: var(--color-fg-muted); }
+  .ig-chip { border-radius: 4px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ig-chip.pub { background: color-mix(in srgb, var(--color-ok) 22%, transparent); }
+  .ig-chip.sch { background: color-mix(in srgb, var(--color-warn) 25%, transparent); }
+  .ig-chip.plan { border: 1px dashed var(--color-fg-muted); color: var(--color-fg-muted); }
+  .ig-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+  .ig-legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .ig-msgbox { width: 100%; box-sizing: border-box; min-height: 170px; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px; white-space: pre-wrap; }
+  .ig-row { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; }
+  @media print { .ig-bar { position: static; } .ig section[hidden] { display: block !important; break-before: page; } }
 </style>
 
 <div class="ig">
   <header id="intestazione">
-    <h1>@_samueleselvazzo_ · centro di controllo</h1>
-    <p class="ig-lead" data-read lang="it">Negli ultimi 28 giorni i tuoi contenuti hanno avuto <b data-draw="lead-views" data-source="kpi_now" data-field="views" data-row="0">—</b> visualizzazioni, <span data-draw="lead-change">—</span> rispetto ai 28 giorni precedenti. Hai <b data-draw="lead-todo" data-source="comments_todo">—</b> commenti recenti senza risposta. Il <b data-draw="lead-nonfollower" data-source="views_split_pct" data-field="quota" data-where="tipo=Non follower">—</b> delle visualizzazioni arriva da persone che non ti seguono ancora.</p>
-    <nav class="ig-nav" aria-label="Sezioni">
-      <a href="#panoramica">Panoramica</a><a href="#reel">Reel</a><a href="#commenti">Commenti</a><a href="#pubblico">Pubblico</a><a href="#idee">Idee video</a><a href="#programmati">Reel in programma</a>
-    </nav>
+    <h1>@_samueleselvazzo_ · la mia app Instagram</h1>
+    <p class="ig-lead" data-read lang="it">Negli ultimi <span data-draw="lead-days">—</span> giorni i tuoi contenuti hanno avuto <b data-draw="lead-views" data-source="kpi_now" data-field="views" data-row="0">—</b> visualizzazioni, <span data-draw="lead-change">—</span> rispetto al periodo prima. Il <b data-draw="lead-nonfollower" data-source="views_split_pct" data-field="quota" data-where="tipo=Non follower">—</b> arriva da persone che non ti seguono ancora. Prossima uscita: <b data-draw="next-post" data-source="scheduled">—</b>.</p>
   </header>
 
-  <section id="panoramica">
-    <h2>Panoramica</h2>
-    <p class="ig-muted">Ultimi 28 giorni, confrontati con i 28 giorni precedenti.</p>
+  <div class="ig-bar">
+    <nav class="ig-tabs" role="tablist" aria-label="Sezioni">
+      <button class="ig-tab" role="tab" data-tab="panoramica" aria-selected="true">📊 Panoramica</button>
+      <button class="ig-tab" role="tab" data-tab="contenuti" aria-selected="false">🎬 Contenuti</button>
+      <button class="ig-tab" role="tab" data-tab="follower" aria-selected="false">👥 Follower</button>
+      <button class="ig-tab" role="tab" data-tab="calendario" aria-selected="false">📅 Calendario e obiettivi</button>
+      <button class="ig-tab" role="tab" data-tab="collab" aria-selected="false">🤝 Collaborazioni</button>
+      <button class="ig-tab" role="tab" data-tab="idee" aria-selected="false">💡 Idee</button>
+    </nav>
+    <div class="ig-ctl">
+      <label>Periodo
+        <select class="dash-select" id="period" aria-label="Periodo delle statistiche">
+          <option value="7">Ultimi 7 giorni</option>
+          <option value="14">Ultimi 14 giorni</option>
+          <option value="28" selected>Ultimi 28 giorni</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <!-- ============ PANORAMICA ============ -->
+  <section id="panoramica" data-section>
+    <p class="ig-muted">Confronto con il periodo precedente della stessa durata.</p>
     <div class="ig-tiles">
       <div class="ig-card ig-tile" id="tile-follower" data-embeddable>
         <div class="ig-muted">Follower</div>
         <span class="ig-num" data-draw="followers" data-source="profile" data-field="follower" data-row="0">—</span>
         <span class="ig-muted">Segui <span data-draw="follows" data-source="profile" data-field="seguiti" data-row="0">—</span> account</span>
       </div>
-      <div class="ig-card ig-tile" id="tile-views" data-embeddable>
-        <div class="ig-muted">Visualizzazioni</div>
-        <span class="ig-num" data-draw="kpi-views" data-source="kpi_now" data-field="views" data-row="0">—</span>
-        <span class="ig-chg" data-draw="chg-views" data-source="kpi_change" data-field="variazione" data-where="metrica=views">—</span>
-      </div>
-      <div class="ig-card ig-tile" id="tile-reach" data-embeddable>
-        <div class="ig-muted">Account raggiunti</div>
-        <span class="ig-num" data-draw="kpi-reach" data-source="kpi_now" data-field="reach" data-row="0">—</span>
-        <span class="ig-chg" data-draw="chg-reach" data-source="kpi_change" data-field="variazione" data-where="metrica=reach">—</span>
-      </div>
-      <div class="ig-card ig-tile" id="tile-profile" data-embeddable>
-        <div class="ig-muted">Visite al profilo</div>
-        <span class="ig-num" data-draw="kpi-profile" data-source="kpi_now" data-field="profile_views" data-row="0">—</span>
-        <span class="ig-chg" data-draw="chg-profile" data-source="kpi_change" data-field="variazione" data-where="metrica=profile_views">—</span>
-      </div>
-      <div class="ig-card ig-tile" id="tile-engaged" data-embeddable>
-        <div class="ig-muted">Account che hanno interagito</div>
-        <span class="ig-num" data-draw="kpi-engaged" data-source="kpi_now" data-field="accounts_engaged" data-row="0">—</span>
-        <span class="ig-chg" data-draw="chg-engaged" data-source="kpi_change" data-field="variazione" data-where="metrica=accounts_engaged">—</span>
-      </div>
+      <div class="ig-card ig-tile" id="tile-views" data-embeddable><div class="ig-muted">Visualizzazioni</div><span class="ig-num" data-draw="kpi-views" data-source="kpi_now" data-field="views" data-row="0">—</span><span class="ig-chg" data-draw="chg-views" data-source="kpi_change" data-field="variazione" data-where="metrica=views">—</span></div>
+      <div class="ig-card ig-tile" id="tile-reach" data-embeddable><div class="ig-muted">Account raggiunti</div><span class="ig-num" data-draw="kpi-reach" data-source="kpi_now" data-field="reach" data-row="0">—</span><span class="ig-chg" data-draw="chg-reach" data-source="kpi_change" data-field="variazione" data-where="metrica=reach">—</span></div>
+      <div class="ig-card ig-tile" id="tile-profile" data-embeddable><div class="ig-muted">Visite al profilo</div><span class="ig-num" data-draw="kpi-profile" data-source="kpi_now" data-field="profile_views" data-row="0">—</span><span class="ig-chg" data-draw="chg-profile" data-source="kpi_change" data-field="variazione" data-where="metrica=profile_views">—</span></div>
+      <div class="ig-card ig-tile" id="tile-engaged" data-embeddable><div class="ig-muted">Account che hanno interagito</div><span class="ig-num" data-draw="kpi-engaged" data-source="kpi_now" data-field="accounts_engaged" data-row="0">—</span><span class="ig-chg" data-draw="chg-engaged" data-source="kpi_change" data-field="variazione" data-where="metrica=accounts_engaged">—</span></div>
     </div>
     <h3 style="margin-top: var(--cds-gap-lg)">Interazioni</h3>
     <div class="ig-tiles">
@@ -95,24 +118,24 @@
     <div class="ig-grid2" style="margin-top: var(--cds-gap-md)">
       <div class="ig-card" id="card-views-split" data-embeddable>
         <h3>Chi guarda i tuoi contenuti</h3>
-        <p class="ig-muted">Visualizzazioni degli ultimi 28 giorni: chi ti segue già e chi ti scopre per la prima volta.</p>
-        <div class="ig-chart" data-draw="chart-views-split" data-source="views_split_pct" style="min-height:90px"></div>
+        <p class="ig-muted">Visualizzazioni del periodo: chi ti segue già e chi ti scopre ora.</p>
+        <div class="ig-chart" data-draw="chart-views-split" data-source="views_split_pct" style="min-height:70px"></div>
       </div>
       <div class="ig-card" id="card-interactions-mix" data-embeddable>
         <h3>Interazioni per tipo</h3>
-        <p class="ig-muted">Ultimi 28 giorni. I salvataggi sono il segnale che Instagram premia di più.</p>
+        <p class="ig-muted">I salvataggi e le condivisioni sono i segnali che Instagram premia di più.</p>
         <div class="ig-chart" data-draw="chart-interactions-mix" data-source="kpi_now" style="min-height:150px"></div>
       </div>
     </div>
     <div class="ig-card" id="card-reach" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>Account raggiunti ogni giorno</h3>
-      <p class="ig-muted">Ogni picco coincide di solito con un Reel appena pubblicato.</p>
+      <p class="ig-muted">I picchi coincidono con i giorni in cui esce un Reel.</p>
       <div class="ig-chart" data-draw="chart-reach" data-source="reach_daily"></div>
     </div>
   </section>
 
-  <section id="reel">
-    <h2>Reel e post</h2>
+  <!-- ============ CONTENUTI ============ -->
+  <section id="contenuti" data-section hidden>
     <p class="ig-muted">Medie calcolate sui Reel pubblicati negli ultimi 90 giorni.</p>
     <div class="ig-tiles">
       <div class="ig-card ig-tile" id="tile-reel-count"><div class="ig-muted">Reel negli ultimi 90 giorni</div><span class="ig-num" data-draw="sum-count" data-source="reel_summary" data-field="reel" data-row="0">—</span></div>
@@ -125,7 +148,7 @@
     <div class="ig-card" id="card-themes" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>Cosa funziona meglio, per tema</h3>
       <p class="ig-muted">Ultimi 12 contenuti divisi per tema in base a testo e hashtag. Visualizzazioni medie per contenuto.</p>
-      <div class="ig-chart" data-draw="chart-themes" data-source="theme_perf" style="min-height:120px"></div>
+      <div class="ig-chart" data-draw="chart-themes" data-source="theme_perf" style="min-height:110px"></div>
       <div class="ig-tablewrap">
         <table data-source="theme_perf" data-row-key="tema">
           <thead><tr>
@@ -140,13 +163,28 @@
         </table>
       </div>
     </div>
-    <div class="ig-card" id="card-reel-views" data-embeddable style="margin-top: var(--cds-gap-md)">
-      <h3>Visualizzazioni per contenuto (ultimi 12)</h3>
-      <div class="ig-chart" data-draw="chart-reels" data-source="reels"></div>
-    </div>
     <div class="ig-card" id="card-reel-table" style="margin-top: var(--cds-gap-md)">
-      <h3>Dettaglio</h3>
+      <div class="ig-row" style="justify-content: space-between">
+        <h3>Tutti i contenuti</h3>
+        <div class="ig-ctl">
+          <label>Tema
+            <select class="dash-select" id="f-tema" aria-label="Filtra per tema">
+              <option value="">Tutti</option><option>Palestra</option><option>MTB</option><option>Kitesurf</option><option>Viaggi e altro</option>
+            </select>
+          </label>
+          <label>Ordina per
+            <select class="dash-select" id="f-sort" aria-label="Ordina i contenuti">
+              <option value="data">Più recenti</option>
+              <option value="visualizzazioni">Visualizzazioni</option>
+              <option value="copertura">Account raggiunti</option>
+              <option value="tempo_medio_s">Tempo di visione</option>
+              <option value="condivisioni">Condivisioni</option>
+            </select>
+          </label>
+        </div>
+      </div>
       <p class="ig-muted">Interazione = (like + commenti + condivisioni + salvataggi) ÷ account raggiunti.</p>
+      <div class="ig-chart" data-draw="chart-reels" data-source="reels" style="min-height:120px"></div>
       <div class="ig-tablewrap">
         <table data-source="reels" data-row-key="id">
           <thead><tr>
@@ -166,12 +204,9 @@
         </table>
       </div>
     </div>
-  </section>
-
-  <section id="commenti">
-    <h2>Commenti recenti</h2>
-    <p class="ig-muted">Dagli ultimi 8 contenuti. Instagram non mostra il nome di chi commenta, solo il testo.</p>
-    <div class="ig-card ig-tablewrap" id="card-comments">
+    <div class="ig-card ig-tablewrap" id="card-comments" style="margin-top: var(--cds-gap-md)">
+      <h3>Commenti recenti</h3>
+      <p class="ig-muted">Dagli ultimi 8 contenuti. Instagram non mostra il nome di chi commenta. Per rispondere scrivimi in chat a quali.</p>
       <table data-source="comments" data-row-key="id">
         <thead><tr>
           <th data-field="quando">Quando</th>
@@ -184,46 +219,75 @@
     </div>
   </section>
 
-  <section id="pubblico">
-    <h2>Il tuo pubblico</h2>
-    <div class="ig-grid2">
+  <!-- ============ FOLLOWER ============ -->
+  <section id="follower" data-section hidden>
+    <p class="ig-muted">Instagram dice quanti ti hanno seguito o smesso di seguire nel periodo, ma non chi.</p>
+    <div class="ig-tiles">
+      <div class="ig-card ig-tile" id="tile-fol-total"><div class="ig-muted">Follower oggi</div><span class="ig-num" data-draw="fol-total" data-source="profile" data-field="follower" data-row="0">—</span></div>
+      <div class="ig-card ig-tile" id="tile-fol-new"><div class="ig-muted">Nuovi follower nel periodo</div><span class="ig-num ig-good" data-draw="fol-new" data-source="follows" data-field="account" data-where="tipo=Nuovi follower">—</span></div>
+      <div class="ig-card ig-tile" id="tile-fol-lost"><div class="ig-muted">Hanno smesso di seguirti</div><span class="ig-num ig-bad" data-draw="fol-lost" data-source="follows" data-field="account" data-where="tipo=Smesso di seguire">—</span></div>
+      <div class="ig-card ig-tile" id="tile-fol-net"><div class="ig-muted">Saldo del periodo</div><span class="ig-num" data-draw="fol-net" data-source="follows_net">—</span></div>
+    </div>
+    <div class="ig-grid2" style="margin-top: var(--cds-gap-md)">
       <div class="ig-card" id="card-best-time" data-embeddable>
         <h3>Quando sono online i tuoi follower</h3>
         <p class="ig-muted">Ora italiana, media degli ultimi giorni disponibili.</p>
         <p style="margin:0">Fascia migliore per pubblicare: <span class="ig-best" data-draw="best-hour" data-source="best_hours" data-field="fascia" data-row="0">—</span></p>
         <div class="ig-chart" data-draw="chart-online" data-source="online"></div>
       </div>
-      <div class="ig-card" id="card-age" data-embeddable>
-        <h3>Età dei follower</h3>
-        <div class="ig-chart" data-draw="chart-age" data-source="audience"></div>
-      </div>
-      <div class="ig-card" id="card-gender" data-embeddable>
-        <h3>Genere</h3>
-        <p class="ig-muted">Instagram non conosce il genere di tutti i follower: la parte “non indicato” è grande.</p>
-        <div class="ig-chart" data-draw="chart-gender" data-source="audience" style="min-height:120px"></div>
-      </div>
-      <div class="ig-card" id="card-cities" data-embeddable>
-        <h3>Città principali</h3>
-        <div class="ig-chart" data-draw="chart-cities" data-source="audience"></div>
-      </div>
-      <div class="ig-card" id="card-countries" data-embeddable>
-        <h3>Paesi principali</h3>
-        <div class="ig-chart" data-draw="chart-countries" data-source="audience"></div>
-      </div>
+      <div class="ig-card" id="card-age" data-embeddable><h3>Età</h3><div class="ig-chart" data-draw="chart-age" data-source="audience"></div></div>
+      <div class="ig-card" id="card-gender" data-embeddable><h3>Genere</h3><p class="ig-muted">Per molti follower Instagram non conosce il genere.</p><div class="ig-chart" data-draw="chart-gender" data-source="audience" style="min-height:90px"></div></div>
+      <div class="ig-card" id="card-cities" data-embeddable><h3>Città principali</h3><div class="ig-chart" data-draw="chart-cities" data-source="audience"></div></div>
+      <div class="ig-card" id="card-countries" data-embeddable><h3>Paesi principali</h3><div class="ig-chart" data-draw="chart-countries" data-source="audience"></div></div>
     </div>
   </section>
 
-  <section id="idee">
-    <h2>Idee video</h2>
-    <p class="ig-muted">Proposte di Claude basate sui numeri qui sopra. Chiedimi in chat di aggiungerne, cambiarle o segnarle come fatte.</p>
-    <div class="ig-ideas" data-draw="ideas" data-source="ideas"></div>
-  </section>
-
-  <section id="programmati">
-    <h2>Reel in programma</h2>
-    <p class="ig-muted">Per programmarne uno: carica il video su Google Drive e scrivimi in chat giorno e ora. Preparo il testo, te lo faccio approvare e lo aggiungo qui.</p>
-    <p data-read lang="it" style="margin:0 0 var(--cds-gap-sm)">Prossima uscita: <b data-draw="next-post" data-source="scheduled">—</b></p>
-    <div class="ig-card ig-tablewrap" id="card-scheduled">
+  <!-- ============ CALENDARIO E OBIETTIVI ============ -->
+  <section id="calendario" data-section hidden>
+    <div class="ig-grid2">
+      <div class="ig-card" id="card-goals" data-embeddable>
+        <h3>I tuoi obiettivi</h3>
+        <div class="ig-stack" data-draw="goals" data-source="goal_progress"></div>
+        <details style="margin-top: var(--cds-gap-sm)">
+          <summary class="ig-muted">Modifica obiettivi e giorni di pubblicazione</summary>
+          <form class="ig-form" id="goals-form">
+            <label>Follower da raggiungere<input class="ig-input" name="follower_obiettivo" type="number" min="1" step="1"></label>
+            <label>Entro il<input class="ig-input" name="data_obiettivo" type="date"></label>
+            <label>Reel a settimana<input class="ig-input" name="reel_settimana" type="number" min="1" max="14" step="1"></label>
+            <label>Visualizzazioni medie per Reel<input class="ig-input" name="visual_obiettivo" type="number" min="1" step="1"></label>
+            <label>Giorni di pubblicazione (es. lun,mer,ven)<input class="ig-input" name="giorni" maxlength="40"></label>
+            <label>Ora di pubblicazione<input class="ig-input" name="ora" type="time"></label>
+            <div><button class="ig-btn" type="submit">Salva obiettivi</button></div>
+          </form>
+          <p class="ig-muted" id="goals-msg" hidden>Salvato.</p>
+          <p class="ig-fail" id="goals-err" hidden>Non è stato salvato. Riprova.</p>
+        </details>
+      </div>
+      <div class="ig-card" id="card-consistency" data-embeddable>
+        <h3>Costanza: Reel pubblicati a settimana</h3>
+        <p class="ig-muted">Ultime 10 settimane. La linea è il tuo obiettivo settimanale.</p>
+        <div class="ig-chart" data-draw="chart-consistency" data-source="weekly_posts"></div>
+      </div>
+    </div>
+    <div class="ig-card" id="card-calendar" style="margin-top: var(--cds-gap-md)">
+      <div class="ig-row" style="justify-content: space-between">
+        <h3 data-draw="cal-title">—</h3>
+        <div class="ig-row">
+          <button class="ig-btn ghost" type="button" id="cal-prev" aria-label="Mese precedente">‹</button>
+          <button class="ig-btn ghost" type="button" id="cal-today">Oggi</button>
+          <button class="ig-btn ghost" type="button" id="cal-next" aria-label="Mese successivo">›</button>
+        </div>
+      </div>
+      <div class="ig-cal" data-draw="calendar" data-source="reels scheduled goals"></div>
+      <div class="ig-legend">
+        <span><span class="ig-chip pub">Reel</span> pubblicato</span>
+        <span><span class="ig-chip sch">Reel</span> programmato</span>
+        <span><span class="ig-chip plan">da riempire</span> giorno di pubblicazione senza Reel</span>
+      </div>
+    </div>
+    <div class="ig-card ig-tablewrap" id="card-scheduled" style="margin-top: var(--cds-gap-md)">
+      <h3>Reel in programma</h3>
+      <p class="ig-muted">Per programmarne uno: carica il video su Google Drive e scrivimi in chat giorno e ora. Preparo il testo, te lo faccio approvare e lo aggiungo qui.</p>
       <table data-source="scheduled" data-row-key="id">
         <thead><tr>
           <th data-field="quando">Quando</th>
@@ -236,15 +300,102 @@
       </table>
     </div>
   </section>
+
+  <!-- ============ COLLABORAZIONI ============ -->
+  <section id="collab" data-section hidden>
+    <div class="ig-grid2">
+      <div class="ig-card" id="card-mediakit" data-embeddable>
+        <h3>Il tuo biglietto da visita per le aziende</h3>
+        <p class="ig-muted">I numeri da mettere nei messaggi. Si aggiornano da soli.</p>
+        <div class="ig-tiles" style="margin-top: var(--cds-gap-sm)">
+          <div><div class="ig-muted">Follower</div><span class="ig-best" data-draw="mk-follower" data-source="media_kit" data-field="follower" data-row="0">—</span></div>
+          <div><div class="ig-muted">Visual. medie per Reel</div><span class="ig-best" data-draw="mk-views" data-source="media_kit" data-field="visual_medie" data-row="0">—</span></div>
+          <div><div class="ig-muted">Account raggiunti nel periodo</div><span class="ig-best" data-draw="mk-reach" data-source="media_kit" data-field="raggiunti_28" data-row="0">—</span></div>
+          <div><div class="ig-muted">Follower 18–34 anni</div><span class="ig-best" data-draw="mk-young" data-source="media_kit" data-field="quota_18_34" data-row="0">—</span></div>
+          <div><div class="ig-muted">Follower a Roma e dintorni</div><span class="ig-best" data-draw="mk-local" data-source="media_kit" data-field="quota_locali" data-row="0">—</span></div>
+        </div>
+      </div>
+      <div class="ig-card" id="card-message">
+        <h3>Scrivi a un'attività</h3>
+        <div class="ig-row">
+          <select class="dash-select" data-draw="msg-target" data-source="brands" aria-label="Scegli a chi scrivere"></select>
+          <button class="ig-btn" type="button" id="msg-copy">Copia messaggio</button>
+          <span class="ig-muted" id="msg-copied" hidden>Copiato ✓</span>
+        </div>
+        <div class="ig-msgbox" data-draw="msg-text" data-source="brands media_kit" style="margin-top: var(--cds-gap-sm)">—</div>
+        <p class="ig-muted">Le parti tra [ ] le completi tu. Mandalo su Instagram, WhatsApp o email.</p>
+      </div>
+    </div>
+    <div class="ig-card" id="card-brands" style="margin-top: var(--cds-gap-md)">
+      <div class="ig-row" style="justify-content: space-between">
+        <h3>Attività da contattare</h3>
+        <div class="ig-ctl">
+          <label>Categoria
+            <select class="dash-select" id="b-cat" aria-label="Filtra per categoria">
+              <option value="">Tutte</option><option>Negozio bici</option><option>Noleggio e-bike e tour</option><option>Palestra</option><option>Integratori</option><option>Club ciclismo</option>
+            </select>
+          </label>
+          <label>Stato
+            <select class="dash-select" id="b-stato" aria-label="Filtra per stato">
+              <option value="">Tutti</option><option>Da contattare</option><option>Contattato</option><option>Ha risposto</option><option>Collaborazione fatta</option><option>Non interessato</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <p class="ig-muted">Attività vere trovate su Google Maps vicino a te. Con 1.000 follower si parte da qui: scambi (prodotto o servizio in cambio di un video), poi i compensi.</p>
+      <p class="ig-muted"><span data-draw="brand-count" data-source="brands">—</span></p>
+      <div class="ig-tablewrap">
+        <table data-source="brands" data-row-key="id">
+          <thead><tr>
+            <th data-field="nome">Attività</th>
+            <th data-field="categoria">Categoria</th>
+            <th data-field="zona">Zona</th>
+            <th data-field="telefono">Telefono</th>
+            <th data-field="idea">Idea di collaborazione</th>
+            <th data-field="stato">Stato</th>
+          </tr></thead>
+          <tbody data-draw="brands-table"></tbody>
+        </table>
+      </div>
+      <p class="ig-muted" id="brand-err" hidden>Lo stato non è stato salvato. Riprova.</p>
+    </div>
+  </section>
+
+  <!-- ============ IDEE ============ -->
+  <section id="idee" data-section hidden>
+    <p class="ig-muted">Proposte di Claude basate sui tuoi numeri. Chiedimi in chat di aggiungerne, cambiarle o segnarle come fatte.</p>
+    <div class="ig-ideas" data-draw="ideas" data-source="ideas"></div>
+  </section>
 </div>
 
 <script>
-  // Finestre di 28 giorni calcolate a ogni apertura
-  (function () {
+
+  // Periodo scelto (7/14/28 giorni): imposta le date delle statistiche
+  window.igSetPeriod = function (n) {
     const day = 864e5, now = Date.now();
     const f = (t) => new Date(t).toISOString().slice(0, 10);
-    dash.setParams({ until: f(now), since: f(now - 28 * day), puntil: f(now - 28 * day), psince: f(now - 56 * day), osince: f(now - 8 * day) });
-  })();
+    window.igDays = n;
+    dash.setParams({ until: f(now), since: f(now - n * day), puntil: f(now - n * day), psince: f(now - 2 * n * day), osince: f(now - 8 * day) });
+  };
+  igSetPeriod(28);
+  document.querySelectorAll('#period').forEach((sel) => {
+    sel.addEventListener('change', () => { igSetPeriod(Number(sel.value) || 28); });
+  });
+
+  // Schede
+  window.igShowTab = function (name) {
+    const ok = !!document.getElementById(name);
+    if (!ok) name = 'panoramica';
+    document.querySelectorAll('[data-section]').forEach((s) => { s.hidden = s.id !== name; });
+    document.querySelectorAll('.ig-tab').forEach((b) => { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
+    dash.setLink(name);
+  };
+  document.querySelectorAll('.ig-tab').forEach((b) => b.addEventListener('click', () => igShowTab(b.dataset.tab)));
+  if (location.hash) {
+    const want = location.hash.slice(1);
+    const sec = document.getElementById(want) && document.getElementById(want).closest('[data-section]');
+    if (sec) igShowTab(sec.id);
+  }
 
   window.igFmt = new Intl.NumberFormat('it-IT');
   window.igPct = new Intl.NumberFormat('it-IT', { style: 'percent', maximumFractionDigits: 1 });
@@ -304,6 +455,7 @@
 </script>
 
 <script>
+
   dash.loader('profile', {
     description: 'Legge follower e account seguiti dal profilo.',
     fn: ({ answer }) => {
@@ -377,7 +529,7 @@
     }
   });
 
-  dash.loader('kpi_now', { description: 'Totali degli ultimi 28 giorni: visualizzazioni, account raggiunti, visite al profilo, account che hanno interagito, like, commenti, condivisioni, salvataggi, risposte.', fn: ({ answer }) => {
+  dash.loader('kpi_now', { description: 'Totali del periodo scelto: visualizzazioni, account raggiunti, visite al profilo, account che hanno interagito, like, commenti, condivisioni, salvataggi, risposte.', fn: ({ answer }) => {
     const res = (answer && answer.data && answer.data.results) || [];
     const resp = res[0] && res[0].response;
     if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
@@ -385,7 +537,7 @@
     (resp.data.data || []).forEach((d) => { if (d.name in row && d.total_value) row[d.name] = Number(d.total_value.value); });
     return { columns: Object.keys(row), rows: [row] };
   } });
-  dash.loader('kpi_prev', { description: 'Gli stessi totali per i 28 giorni precedenti.', fn: ({ answer }) => {
+  dash.loader('kpi_prev', { description: 'Gli stessi totali per il periodo precedente della stessa durata.', fn: ({ answer }) => {
     const res = (answer && answer.data && answer.data.results) || [];
     const resp = res[0] && res[0].response;
     if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
@@ -484,8 +636,8 @@
   });
 
   dash.calc('kpi_change', {
-    title: 'Variazione sui 28 giorni precedenti',
-    description: 'Per ogni totale: (ultimi 28 giorni − 28 precedenti) ÷ 28 precedenti.',
+    title: 'Variazione sul periodo precedente',
+    description: 'Per ogni totale: (periodo scelto − periodo precedente) ÷ periodo precedente.',
     inputs: ['kpi_now', 'kpi_prev'],
     fn: (now, prev) => ['views', 'reach', 'profile_views', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies'].map((k) => {
       const a = now[0] ? now[0][k] : null, b = prev[0] ? prev[0][k] : null;
@@ -534,9 +686,94 @@
       return best ? [{ fascia: `${best.inizio}:00–${best.inizio + 3}:00`, inizio: best.inizio, follower_medi: Math.round(best.somma / 3) }] : [];
     }
   });
+
+  dash.loader('follows', {
+    description: 'Account che hanno iniziato o smesso di seguirti nel periodo (Instagram dà solo i totali).',
+    fn: ({ answer }) => {
+      const res = (answer && answer.data && answer.data.results) || [];
+      const resp = res[0] && res[0].response;
+      if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
+      const rows = [];
+      (resp.data.data || []).forEach((d) => ((d.total_value && d.total_value.breakdowns) || []).forEach((b) => (b.results || []).forEach((x) => {
+        const k = String((x.dimension_values || [])[0]);
+        rows.push({ tipo: k === 'FOLLOWER' ? 'Nuovi follower' : k === 'NON_FOLLOWER' ? 'Smesso di seguire' : k, account: Number(x.value) || 0 });
+      })));
+      return { columns: ['tipo', 'account'], rows };
+    }
+  });
+
+  dash.calc('follows_net', {
+    title: 'Saldo follower del periodo',
+    description: 'Nuovi follower − account che hanno smesso di seguirti.',
+    inputs: ['follows'],
+    fn: (follows) => {
+      if (!follows.length) return null;
+      const g = (t) => (follows.find((r) => r.tipo === t) || {}).account || 0;
+      return g('Nuovi follower') - g('Smesso di seguire');
+    }
+  });
+
+  dash.calc('weekly_posts', {
+    title: 'Reel pubblicati a settimana',
+    description: 'Contenuti pubblicati in ogni settimana (lunedì–domenica) delle ultime 10, contando gli ultimi 12 contenuti e i Reel segnati come pubblicati nella lista dei programmati.',
+    inputs: ['reels', 'scheduled'],
+    fn: (reels, scheduled) => {
+      const monday = (d) => { const x = new Date(d); const day = (x.getUTCDay() + 6) % 7; x.setUTCHours(0, 0, 0, 0); x.setUTCDate(x.getUTCDate() - day); return x.getTime(); };
+      const now = monday(Date.now());
+      const weeks = [];
+      for (let i = 9; i >= 0; i--) weeks.push({ settimana: new Date(now - i * 7 * 864e5).toISOString().slice(0, 10), reel: 0 });
+      const seen = new Set();
+      const add = (iso, key) => { if (!iso || seen.has(key)) return; seen.add(key); const w = new Date(monday(iso)).toISOString().slice(0, 10); const row = weeks.find((x) => x.settimana === w); if (row) row.reel += 1; };
+      reels.forEach((r) => add(r.data, r.link || r.id));
+      scheduled.filter((s) => s.stato === 'Pubblicato').forEach((s) => add(s.quando, s.link || s.id));
+      return weeks;
+    }
+  });
+
+  dash.calc('goal_progress', {
+    title: 'Avanzamento obiettivi',
+    description: 'Follower attuali rispetto all’obiettivo e follower da guadagnare a settimana fino alla data; Reel di questa settimana (pubblicati + programmati) rispetto ai Reel a settimana; visualizzazioni medie dei Reel degli ultimi 90 giorni rispetto all’obiettivo.',
+    inputs: ['goals', 'profile', 'weekly_posts', 'scheduled', 'reel_summary'],
+    fn: (goals, profile, weekly_posts, scheduled, reel_summary) => {
+      const g = goals[0] || {};
+      const fol = profile[0] ? profile[0].follower : null;
+      const weeksLeft = g.data_obiettivo ? Math.max(1, (new Date(g.data_obiettivo + 'T23:59:00Z') - Date.now()) / (7 * 864e5)) : null;
+      const thisWeek = weekly_posts.length ? weekly_posts[weekly_posts.length - 1] : null;
+      const mon = thisWeek ? new Date(thisWeek.settimana + 'T00:00:00Z').getTime() : 0;
+      const plannedThisWeek = scheduled.filter((s) => s.stato === 'Programmato' && new Date(s.quando).getTime() >= mon && new Date(s.quando).getTime() < mon + 7 * 864e5).length;
+      const views = reel_summary[0] ? reel_summary[0].visual_medie : null;
+      return [
+        { obiettivo: 'Follower', attuale: fol, target: g.follower_obiettivo || null, extra: (fol != null && g.follower_obiettivo && weeksLeft) ? Math.ceil((g.follower_obiettivo - fol) / weeksLeft) : null, scadenza: g.data_obiettivo || null },
+        { obiettivo: 'Reel questa settimana', attuale: (thisWeek ? thisWeek.reel : 0) + plannedThisWeek, target: g.reel_settimana || null, extra: plannedThisWeek, scadenza: null },
+        { obiettivo: 'Visualizzazioni medie per Reel', attuale: views, target: g.visual_obiettivo || null, extra: null, scadenza: null }
+      ];
+    }
+  });
+
+  dash.calc('media_kit', {
+    title: 'Numeri per le aziende',
+    description: 'Follower; visualizzazioni medie dei Reel degli ultimi 90 giorni; account raggiunti nel periodo scelto; quota di follower tra 18 e 34 anni; quota di follower in città del Lazio (Roma e dintorni) sul totale delle città elencate da Instagram.',
+    inputs: ['profile', 'reel_summary', 'kpi_now', 'audience'],
+    fn: (profile, reel_summary, kpi_now, audience) => {
+      const age = audience.filter((r) => r.dimensione === 'age');
+      const ageTot = age.reduce((s, r) => s + r.follower, 0);
+      const young = age.filter((r) => r.gruppo === '18-24' || r.gruppo === '25-34').reduce((s, r) => s + r.follower, 0);
+      const city = audience.filter((r) => r.dimensione === 'city');
+      const cityTot = city.reduce((s, r) => s + r.follower, 0);
+      const local = city.filter((r) => /, Lazio$/.test(r.gruppo)).reduce((s, r) => s + r.follower, 0);
+      return [{
+        follower: profile[0] ? profile[0].follower : null,
+        visual_medie: reel_summary[0] ? reel_summary[0].visual_medie : null,
+        raggiunti_28: kpi_now[0] ? kpi_now[0].reach : null,
+        quota_18_34: ageTot ? young / ageTot : null,
+        quota_locali: cityTot ? local / cityTot : null
+      }];
+    }
+  });
 </script>
 
 <script>
+
   const setNum = (name, id, field, row) => dash.draw(name, (el) => {
     const d = dash.data(id);
     if (d.status !== 'loading') el.classList.remove('dash-skeleton');
@@ -557,7 +794,7 @@
     const r = d.status === 'ok' && d.data ? d.data.find((x) => x.metrica === metric) : null;
     el.classList.remove('ig-good', 'ig-bad');
     if (!r || r.variazione == null) { el.textContent = '—'; return; }
-    el.textContent = (r.variazione >= 0 ? '+' : '') + igPct.format(r.variazione) + ' vs 28 gg prima';
+    el.textContent = (r.variazione >= 0 ? '+' : '') + igPct.format(r.variazione) + ' vs periodo prima';
     el.classList.add(r.variazione >= 0 ? 'ig-good' : 'ig-bad');
   });
   chg('chg-views', 'views'); chg('chg-reach', 'reach'); chg('chg-profile', 'profile_views'); chg('chg-engaged', 'accounts_engaged');
@@ -630,6 +867,8 @@
     el.append(b);
   });
 
+  dash.draw('lead-days', (el) => { el.textContent = String(window.igDays || 28); });
+
   dash.draw('lead-todo', (el) => {
     const d = dash.data('comments_todo');
     el.textContent = d.status === 'ok' && d.data != null ? igFmt.format(d.data) : '—';
@@ -659,16 +898,30 @@
       .on('mouseleave', () => tip.hide());
   });
 
+  window.igThemeOf = function (c) { c = String(c || '').toLowerCase(); if (/kite/.test(c)) return 'Kitesurf'; if (/mtb|enduro|bike|downhill|bici/.test(c)) return 'MTB'; if (/gym|allenament|trazion|panca|eserciz|massimale|upper body/.test(c)) return 'Palestra'; return 'Viaggi e altro'; };
+  window.igFilteredReels = function (rows) {
+    const t = (document.getElementById('f-tema') || {}).value || '';
+    const k = (document.getElementById('f-sort') || {}).value || 'data';
+    let out = rows.filter((r) => !t || igThemeOf(r.didascalia) === t);
+    out = out.slice().sort((a, b) => k === 'data' ? (a.data < b.data ? 1 : -1) : ((b[k] || 0) - (a[k] || 0)));
+    return out;
+  };
+  document.querySelectorAll('#f-tema, #f-sort').forEach((sel) => sel.addEventListener('change', () => { dash.draw('chart-reels'); dash.draw('reels-table'); }));
+
   dash.draw('chart-reels', (el) => {
     const d = dash.data('reels');
     if (d.status === 'error') return igFail(el, 'Non sono riuscito a caricare i contenuti.');
     if (d.status !== 'ok') { el.replaceChildren(); return; }
-    const rows = d.data.filter((r) => r.visualizzazioni != null).map((r) => ({
+    const k = (document.getElementById('f-sort') || {}).value || 'data';
+    const metric = k === 'data' ? 'visualizzazioni' : k;
+    const names = { visualizzazioni: 'visualizzazioni', copertura: 'account raggiunti', tempo_medio_s: 'secondi di visione media', condivisioni: 'condivisioni' };
+    const rows = igFilteredReels(d.data).filter((r) => r[metric] != null).map((r) => ({
       label: `${igDate.format(new Date(r.data))} · ${r.didascalia}`,
-      value: r.visualizzazioni,
-      tip: `${r.didascalia} — ${igFmt.format(r.visualizzazioni)} visualizzazioni, ${igFmt.format(r.copertura || 0)} account raggiunti`
+      value: r[metric],
+      tip: `${r.didascalia} — ${igFmt.format(r[metric])} ${names[metric]}`
     }));
-    igHBars(el, rows, { label: 'Visualizzazioni degli ultimi 12 contenuti' });
+    if (!rows.length) return igFail(el, 'Nessun contenuto per questo tema.');
+    igHBars(el, rows, { label: 'Contenuti per ' + names[metric] });
   });
 
   dash.draw('reels-table', (tb) => {
@@ -677,7 +930,7 @@
     if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 11; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare i contenuti.'; return; }
     if (d.status !== 'ok') return;
     const erBy = {}; (er.status === 'ok' && er.data ? er.data : []).forEach((r) => { erBy[r.id] = r.interazione; });
-    d.data.forEach((r) => {
+    igFilteredReels(d.data).forEach((r) => {
       const tr = tb.insertRow(); tr.dataset.key = r.id;
       tr.insertCell().textContent = igDateY.format(new Date(r.data));
       const c = tr.insertCell();
@@ -797,4 +1050,232 @@
       else { const b = document.createElement('span'); b.className = 'ig-badge ' + (r.stato === 'Pubblicato' ? 'ok' : 'todo'); b.textContent = r.stato || 'Programmato'; s.append(b); }
     });
   });
+
+
+  // ---------- Follower ----------
+  setNum('fol-total', 'profile', 'follower');
+  const folNum = (name, tipo) => dash.draw(name, (el) => {
+    const d = dash.data('follows');
+    const r = d.status === 'ok' ? d.data.find((x) => x.tipo === tipo) : null;
+    el.textContent = r ? igFmt.format(r.account) : '—';
+  });
+  folNum('fol-new', 'Nuovi follower');
+  folNum('fol-lost', 'Smesso di seguire');
+  dash.draw('fol-net', (el) => {
+    const d = dash.data('follows_net');
+    el.classList.remove('ig-good', 'ig-bad');
+    if (d.status !== 'ok' || d.data == null) { el.textContent = '—'; return; }
+    el.textContent = (d.data > 0 ? '+' : '') + igFmt.format(d.data);
+    el.classList.add(d.data >= 0 ? 'ig-good' : 'ig-bad');
+  });
+
+  // ---------- Obiettivi ----------
+  dash.draw('goals', (el) => {
+    const d = dash.data('goal_progress');
+    el.replaceChildren();
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a calcolare gli obiettivi.');
+    if (d.status !== 'ok' || !d.data) return;
+    const dt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    d.data.forEach((r) => {
+      const box = document.createElement('div'); box.className = 'ig-goal';
+      box.setAttribute('data-source', 'goal_progress'); box.setAttribute('data-where', 'obiettivo=' + encodeURIComponent(r.obiettivo));
+      const top = document.createElement('div'); top.className = 'ig-row'; top.style.justifyContent = 'space-between';
+      const name = document.createElement('span'); name.textContent = r.obiettivo;
+      const val = document.createElement('b');
+      val.textContent = r.target ? `${r.attuale == null ? '—' : igFmt.format(r.attuale)} / ${igFmt.format(r.target)}` : 'nessun obiettivo impostato';
+      top.append(name, val);
+      const track = document.createElement('div'); track.className = 'ig-track';
+      const fill = document.createElement('div'); fill.className = 'ig-fill';
+      const p = r.target && r.attuale != null ? Math.min(1, r.attuale / r.target) : 0;
+      fill.style.width = Math.round(p * 100) + '%';
+      if (p < 0.5) fill.style.background = 'var(--color-warn)';
+      track.append(fill);
+      const note = document.createElement('span'); note.className = 'ig-muted';
+      if (r.obiettivo === 'Follower' && r.extra != null && r.scadenza) note.textContent = r.extra > 0 ? `Servono circa ${igFmt.format(r.extra)} nuovi follower a settimana per arrivarci entro il ${dt.format(new Date(r.scadenza + 'T12:00:00Z'))}.` : 'Obiettivo raggiunto 🎉';
+      else if (r.obiettivo === 'Reel questa settimana') note.textContent = r.target ? (r.attuale >= r.target ? 'Settimana coperta ✓' : `Ne mancano ${r.target - r.attuale}${r.extra ? ` (di cui ${r.extra} già programmati)` : ''}.`) : '';
+      else if (r.target && r.attuale != null) note.textContent = r.attuale >= r.target ? 'Obiettivo raggiunto ✓' : `Mancano ${igFmt.format(r.target - r.attuale)} visualizzazioni a Reel, in media.`;
+      box.append(top, track, note);
+      el.append(box);
+    });
+  });
+
+  // Compila il modulo obiettivi con i valori salvati (solo se non lo stai modificando)
+  dash.onData(() => {
+    const d = dash.data('goals');
+    if (d.status !== 'ok' || !d.data[0]) return;
+    document.querySelectorAll('#goals-form').forEach((form) => {
+      if (form.contains(document.activeElement)) return;
+      const g = d.data[0];
+      ['follower_obiettivo', 'data_obiettivo', 'reel_settimana', 'visual_obiettivo', 'giorni', 'ora'].forEach((k) => { if (form.elements[k] && g[k] != null) form.elements[k].value = g[k]; });
+    });
+  });
+  document.querySelectorAll('#goals-form').forEach((form) => form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(form);
+    const num = (k) => { const n = Number(f.get(k)); return Number.isFinite(n) && n > 0 ? Math.round(n) : null; };
+    const row = { follower_obiettivo: num('follower_obiettivo'), data_obiettivo: String(f.get('data_obiettivo') || ''), reel_settimana: num('reel_settimana'), visual_obiettivo: num('visual_obiettivo'), giorni: String(f.get('giorni') || '').toLowerCase().replace(/\s+/g, ''), ora: String(f.get('ora') || '') };
+    let ok = true;
+    try { const db = await claude.use('db'); if (!db) throw new Error('db'); await db.doc('data/team/goals/main').set(row); } catch (e) { ok = false; }
+    document.querySelectorAll('#goals-msg').forEach((p) => { p.hidden = !ok; });
+    document.querySelectorAll('#goals-err').forEach((p) => { p.hidden = ok; });
+  }));
+
+  // ---------- Costanza ----------
+  dash.draw('chart-consistency', (el) => {
+    const d = dash.data('weekly_posts'), g = dash.data('goals');
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a calcolare le settimane.');
+    if (d.status !== 'ok' || !d.data) { el.replaceChildren(); return; }
+    el.replaceChildren();
+    const rows = d.data, target = g.status === 'ok' && g.data[0] ? g.data[0].reel_settimana : null;
+    const W = el.clientWidth || 300, H = 190, m = { t: 12, r: 8, b: 24, l: 28 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Reel pubblicati in ciascuna delle ultime 10 settimane');
+    const x = d3.scaleBand().domain(rows.map((r) => r.settimana)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, Math.max(target || 0, d3.max(rows, (r) => r.reel) || 0, 1)]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(Math.min(5, y.domain()[1])).tickFormat(d3.format('d')).tickSize(-(W - m.l - m.r)))
+      .call((gg) => { gg.select('.domain').remove(); gg.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.settimana).filter((_, i) => i % 2 === 1)).tickFormat((s) => igDate.format(new Date(s + 'T12:00:00Z'))).tickSizeOuter(0))
+      .call((gg) => gg.selectAll('line,.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const tip = igTip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.settimana)).attr('width', x.bandwidth()).attr('y', (r) => y(r.reel)).attr('height', (r) => y(0) - y(r.reel)).attr('rx', 3)
+      .style('fill', (r) => target && r.reel >= target ? dash.colors[0] : 'var(--cds-chart-muted)')
+      .on('mousemove', (ev, r) => tip.show(ev, `Settimana del ${igDate.format(new Date(r.settimana + 'T12:00:00Z'))}: ${r.reel} contenuti`))
+      .on('mouseleave', () => tip.hide());
+    if (target) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(target)).attr('y2', y(target)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+  });
+
+  // ---------- Calendario ----------
+  window.igMonth = 0;
+  const igCalBtn = (id, fn) => document.querySelectorAll('#' + id).forEach((b) => b.addEventListener('click', () => { fn(); dash.draw('calendar'); dash.draw('cal-title'); }));
+  igCalBtn('cal-prev', () => { window.igMonth -= 1; });
+  igCalBtn('cal-next', () => { window.igMonth += 1; });
+  igCalBtn('cal-today', () => { window.igMonth = 0; });
+  const igRomeDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+  const igMonthStart = () => { const n = new Date(); return new Date(Date.UTC(n.getFullYear(), n.getMonth() + window.igMonth, 1, 12)); };
+  dash.draw('cal-title', (el) => { el.textContent = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(igMonthStart()).replace(/^./, (c) => c.toUpperCase()); });
+  dash.draw('calendar', (el) => {
+    const rd = dash.data('reels'), sd = dash.data('scheduled'), gd = dash.data('goals');
+    el.replaceChildren();
+    ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].forEach((n) => { const h = document.createElement('div'); h.className = 'ig-dow'; h.textContent = n; el.append(h); });
+    const byDay = {};
+    const push = (day, item) => { (byDay[day] = byDay[day] || []).push(item); };
+    if (rd.status === 'ok') rd.data.forEach((r) => push(igRomeDay(r.data), { kind: 'pub', text: r.didascalia, link: r.link }));
+    if (sd.status === 'ok') sd.data.forEach((s) => { if (s.stato !== 'Pubblicato') push(igRomeDay(s.quando), { kind: 'sch', text: s.titolo }); });
+    const g = gd.status === 'ok' && gd.data[0] ? gd.data[0] : {};
+    const planDays = String(g.giorni || '').split(',').map((x) => ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'].indexOf(x.trim().slice(0, 3))).filter((i) => i >= 0);
+    const start = igMonthStart();
+    const first = new Date(start); first.setUTCDate(1);
+    const offset = (first.getUTCDay() + 6) % 7;
+    const cur = new Date(first); cur.setUTCDate(1 - offset);
+    const today = igRomeDay(new Date().toISOString());
+    for (let i = 0; i < 42; i++) {
+      const key = cur.toISOString().slice(0, 10);
+      const cell = document.createElement('div'); cell.className = 'ig-day';
+      if (cur.getUTCMonth() !== first.getUTCMonth()) cell.classList.add('out');
+      if (key === today) cell.classList.add('today');
+      const dn = document.createElement('span'); dn.className = 'd'; dn.textContent = String(cur.getUTCDate()); cell.append(dn);
+      const items = byDay[key] || [];
+      items.forEach((it) => {
+        const chip = document.createElement(it.link && /^https:\/\//.test(it.link) ? 'a' : 'span');
+        chip.className = 'ig-chip ' + it.kind; chip.textContent = it.text || 'Reel'; chip.title = it.text || '';
+        if (chip.tagName === 'A') { chip.href = it.link; chip.target = '_blank'; chip.rel = 'noopener'; chip.style.color = 'inherit'; chip.style.textDecoration = 'none'; }
+        cell.append(chip);
+      });
+      const dow = (cur.getUTCDay() + 6) % 7;
+      if (!items.length && planDays.includes(dow) && key >= today) {
+        cell.classList.add('plan');
+        const chip = document.createElement('span'); chip.className = 'ig-chip plan'; chip.textContent = 'da riempire' + (g.ora ? ' · ' + g.ora : ''); cell.append(chip);
+      }
+      el.append(cell);
+      cur.setUTCDate(cur.getUTCDate() + 1);
+      if (i >= 34 && cur.getUTCMonth() !== first.getUTCMonth() && (cur.getUTCDay() + 6) % 7 === 0) break;
+    }
+  });
+
+  // ---------- Collaborazioni ----------
+  const mkNum = (name, field, fmt) => dash.draw(name, (el) => {
+    const d = dash.data('media_kit');
+    const v = d.status === 'ok' && d.data && d.data[0] ? d.data[0][field] : null;
+    el.textContent = v == null ? '—' : fmt(v);
+  });
+  mkNum('mk-follower', 'follower', (v) => igFmt.format(v));
+  mkNum('mk-views', 'visual_medie', (v) => igFmt.format(v));
+  mkNum('mk-reach', 'raggiunti_28', (v) => igFmt.format(v));
+  mkNum('mk-young', 'quota_18_34', (v) => igPct.format(v));
+  mkNum('mk-local', 'quota_locali', (v) => igPct.format(v));
+
+  window.igBrandFilter = function (rows) {
+    const c = (document.getElementById('b-cat') || {}).value || '';
+    const s = (document.getElementById('b-stato') || {}).value || '';
+    const order = { alta: 0, media: 1, bassa: 2 };
+    return rows.filter((r) => (!c || r.categoria === c) && (!s || (r.stato || 'Da contattare') === s))
+      .sort((a, b) => (order[a.priorita] ?? 3) - (order[b.priorita] ?? 3) || String(a.nome).localeCompare(String(b.nome)));
+  };
+  document.querySelectorAll('#b-cat, #b-stato').forEach((sel) => sel.addEventListener('change', () => { dash.draw('brands-table'); dash.draw('brand-count'); }));
+
+  dash.draw('brand-count', (el) => {
+    const d = dash.data('brands');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const all = d.data, shown = igBrandFilter(all);
+    const done = all.filter((r) => r.stato && r.stato !== 'Da contattare').length;
+    el.textContent = `${shown.length} attività mostrate · ${done} su ${all.length} già contattate`;
+  });
+
+  const STATI = ['Da contattare', 'Contattato', 'Ha risposto', 'Collaborazione fatta', 'Non interessato'];
+  dash.draw('brands-table', (tb) => {
+    const d = dash.data('brands');
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare le attività.'; return; }
+    if (d.status !== 'ok') return;
+    const rows = igBrandFilter(d.data);
+    if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'ig-muted'; td.textContent = 'Nessuna attività con questi filtri.'; return; }
+    rows.forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = r.id;
+      const n = tr.insertCell();
+      const name = document.createElement(/^https:\/\//.test(r.sito || '') ? 'a' : 'span');
+      name.textContent = r.nome || ''; if (name.tagName === 'A') { name.href = r.sito; name.target = '_blank'; name.rel = 'noopener'; }
+      n.append(name);
+      if (/^https:\/\//.test(r.maps || '')) { const m = document.createElement('a'); m.href = r.maps; m.target = '_blank'; m.rel = 'noopener'; m.textContent = ' · mappa'; m.className = 'ig-muted'; n.append(m); }
+      tr.insertCell().textContent = r.categoria || '';
+      tr.insertCell().textContent = r.zona || '';
+      tr.insertCell().textContent = r.telefono || '—';
+      tr.insertCell().textContent = r.idea || '';
+      const sc = tr.insertCell();
+      const sel = document.createElement('select'); sel.className = 'dash-select'; sel.setAttribute('aria-label', 'Stato di ' + (r.nome || ''));
+      STATI.forEach((s) => sel.append(new Option(s, s)));
+      sel.value = r.stato || 'Da contattare';
+      sel.addEventListener('change', async () => {
+        let ok = true;
+        try { const db = await claude.use('db'); if (!db) throw new Error('db'); await db.doc('data/team/brands/' + r.id).update({ stato: sel.value, aggiornato: new Date().toISOString() }); } catch (e) { ok = false; }
+        document.querySelectorAll('#brand-err').forEach((p) => { p.hidden = ok; });
+      });
+      sc.append(sel);
+    });
+  });
+
+  window.igMsgTarget = '';
+  dash.draw('msg-target', (sel) => {
+    const d = dash.data('brands');
+    const rows = d.status === 'ok' ? igBrandFilter(d.data) : [];
+    sel.replaceChildren(new Option('Scegli un’attività…', ''), ...rows.map((r) => new Option(`${r.nome} (${r.categoria})`, r.id)));
+    sel.value = rows.some((r) => r.id === window.igMsgTarget) ? window.igMsgTarget : '';
+    sel.onchange = () => { window.igMsgTarget = sel.value; dash.draw('msg-text'); };
+  });
+  dash.draw('msg-text', (el) => {
+    const d = dash.data('brands'), mk = dash.data('media_kit');
+    const r = d.status === 'ok' ? d.data.find((x) => x.id === window.igMsgTarget) : null;
+    if (!r) { el.textContent = 'Scegli un’attività dal menu per preparare il messaggio.'; return; }
+    const k = mk.status === 'ok' && mk.data && mk.data[0] ? mk.data[0] : {};
+    const fol = k.follower != null ? igFmt.format(k.follower) : '[follower]';
+    const views = k.visual_medie != null ? igFmt.format(k.visual_medie) : '[visualizzazioni]';
+    const local = k.quota_locali != null ? igPct.format(k.quota_locali) : '[%]';
+    const intro = { 'Negozio bici': 'giro in MTB ai Castelli Romani e pubblico i miei giri su Instagram', 'Noleggio e-bike e tour': 'giro in MTB ai Castelli Romani e pubblico i miei giri su Instagram', 'Palestra': 'mi alleno in home gym e pubblico i miei allenamenti su Instagram', 'Integratori': 'mi alleno tra palestra e MTB e pubblico tutto su Instagram', 'Club ciclismo': 'giro in MTB ai Castelli Romani e pubblico i miei giri su Instagram' }[r.categoria] || 'pubblico Reel di sport su Instagram';
+    el.textContent = `Ciao! Sono Samuele (@_samueleselvazzo_), ${intro}.\n\nHo ${fol} follower, il ${local} è di Roma e dintorni, e i miei Reel fanno in media ${views} visualizzazioni.\n\nMi piacerebbe fare qualcosa insieme a ${r.nome}. Avevo pensato a questo: ${r.idea || '[la tua idea]'}.\n\nSe vi interessa ci sentiamo quando volete, anche per un caffè. [Il tuo numero]\n\nSamuele`;
+  });
+  document.querySelectorAll('#msg-copy').forEach((b) => b.addEventListener('click', async () => {
+    const box = document.querySelector('[data-draw="msg-text"]');
+    let ok = true;
+    try { await navigator.clipboard.writeText(box ? box.textContent : ''); } catch (e) { ok = false; }
+    document.querySelectorAll('#msg-copied').forEach((p) => { p.hidden = !ok; p.textContent = ok ? 'Copiato ✓' : 'Seleziona il testo e copialo a mano'; });
+  }));
 </script>
