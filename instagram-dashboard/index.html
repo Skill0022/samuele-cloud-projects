@@ -41,14 +41,15 @@
   .ig-msg { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); }
   .ig-best { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-weight: 400; }
   .ig-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .ig td.cap { white-space: pre-line; min-width: 220px; }
 </style>
 
 <div class="ig">
   <header id="intestazione">
     <h1>@_samueleselvazzo_ · centro di controllo</h1>
-    <p class="ig-lead" data-read lang="it">Negli ultimi 28 giorni i tuoi contenuti hanno avuto <b data-draw="lead-views" data-source="kpi_now" data-field="views" data-row="0">—</b> visualizzazioni, <span data-draw="lead-change">—</span> rispetto ai 28 giorni precedenti. Hai <b data-draw="lead-todo" data-source="comments_todo">—</b> commenti recenti senza risposta.</p>
+    <p class="ig-lead" data-read lang="it">Negli ultimi 28 giorni i tuoi contenuti hanno avuto <b data-draw="lead-views" data-source="kpi_now" data-field="views" data-row="0">—</b> visualizzazioni, <span data-draw="lead-change">—</span> rispetto ai 28 giorni precedenti. Hai <b data-draw="lead-todo" data-source="comments_todo">—</b> commenti recenti senza risposta. Il <b data-draw="lead-nonfollower" data-source="views_split_pct" data-field="quota" data-where="tipo=Non follower">—</b> delle visualizzazioni arriva da persone che non ti seguono ancora.</p>
     <nav class="ig-nav" aria-label="Sezioni">
-      <a href="#panoramica">Panoramica</a><a href="#reel">Reel</a><a href="#commenti">Commenti</a><a href="#pubblico">Pubblico</a><a href="#idee">Idee video</a><a href="#coda">Coda di pubblicazione</a>
+      <a href="#panoramica">Panoramica</a><a href="#reel">Reel</a><a href="#commenti">Commenti</a><a href="#pubblico">Pubblico</a><a href="#idee">Idee video</a><a href="#programmati">Reel in programma</a>
     </nav>
   </header>
 
@@ -82,6 +83,27 @@
         <span class="ig-chg" data-draw="chg-engaged" data-source="kpi_change" data-field="variazione" data-where="metrica=accounts_engaged">—</span>
       </div>
     </div>
+    <h3 style="margin-top: var(--cds-gap-lg)">Interazioni</h3>
+    <div class="ig-tiles">
+      <div class="ig-card ig-tile" id="tile-interactions"><div class="ig-muted">Interazioni totali</div><span class="ig-num" data-draw="kpi-total_interactions" data-source="kpi_now" data-field="total_interactions" data-row="0">—</span><span class="ig-chg" data-draw="chg-total_interactions" data-source="kpi_change" data-field="variazione" data-where="metrica=total_interactions">—</span></div>
+      <div class="ig-card ig-tile" id="tile-likes"><div class="ig-muted">Like</div><span class="ig-num" data-draw="kpi-likes" data-source="kpi_now" data-field="likes" data-row="0">—</span><span class="ig-chg" data-draw="chg-likes" data-source="kpi_change" data-field="variazione" data-where="metrica=likes">—</span></div>
+      <div class="ig-card ig-tile" id="tile-comments"><div class="ig-muted">Commenti</div><span class="ig-num" data-draw="kpi-comments" data-source="kpi_now" data-field="comments" data-row="0">—</span><span class="ig-chg" data-draw="chg-comments" data-source="kpi_change" data-field="variazione" data-where="metrica=comments">—</span></div>
+      <div class="ig-card ig-tile" id="tile-shares"><div class="ig-muted">Condivisioni</div><span class="ig-num" data-draw="kpi-shares" data-source="kpi_now" data-field="shares" data-row="0">—</span><span class="ig-chg" data-draw="chg-shares" data-source="kpi_change" data-field="variazione" data-where="metrica=shares">—</span></div>
+      <div class="ig-card ig-tile" id="tile-saves"><div class="ig-muted">Salvataggi</div><span class="ig-num" data-draw="kpi-saves" data-source="kpi_now" data-field="saves" data-row="0">—</span><span class="ig-chg" data-draw="chg-saves" data-source="kpi_change" data-field="variazione" data-where="metrica=saves">—</span></div>
+      <div class="ig-card ig-tile" id="tile-replies"><div class="ig-muted">Risposte alle storie</div><span class="ig-num" data-draw="kpi-replies" data-source="kpi_now" data-field="replies" data-row="0">—</span><span class="ig-chg" data-draw="chg-replies" data-source="kpi_change" data-field="variazione" data-where="metrica=replies">—</span></div>
+    </div>
+    <div class="ig-grid2" style="margin-top: var(--cds-gap-md)">
+      <div class="ig-card" id="card-views-split" data-embeddable>
+        <h3>Chi guarda i tuoi contenuti</h3>
+        <p class="ig-muted">Visualizzazioni degli ultimi 28 giorni: chi ti segue già e chi ti scopre per la prima volta.</p>
+        <div class="ig-chart" data-draw="chart-views-split" data-source="views_split_pct" style="min-height:90px"></div>
+      </div>
+      <div class="ig-card" id="card-interactions-mix" data-embeddable>
+        <h3>Interazioni per tipo</h3>
+        <p class="ig-muted">Ultimi 28 giorni. I salvataggi sono il segnale che Instagram premia di più.</p>
+        <div class="ig-chart" data-draw="chart-interactions-mix" data-source="kpi_now" style="min-height:150px"></div>
+      </div>
+    </div>
     <div class="ig-card" id="card-reach" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>Account raggiunti ogni giorno</h3>
       <p class="ig-muted">Ogni picco coincide di solito con un Reel appena pubblicato.</p>
@@ -91,7 +113,34 @@
 
   <section id="reel">
     <h2>Reel e post</h2>
-    <div class="ig-card" id="card-reel-views" data-embeddable>
+    <p class="ig-muted">Medie calcolate sui Reel pubblicati negli ultimi 90 giorni.</p>
+    <div class="ig-tiles">
+      <div class="ig-card ig-tile" id="tile-reel-count"><div class="ig-muted">Reel negli ultimi 90 giorni</div><span class="ig-num" data-draw="sum-count" data-source="reel_summary" data-field="reel" data-row="0">—</span></div>
+      <div class="ig-card ig-tile" id="tile-reel-views"><div class="ig-muted">Visualizzazioni medie per Reel</div><span class="ig-num" data-draw="sum-views" data-source="reel_summary" data-field="visual_medie" data-row="0">—</span></div>
+      <div class="ig-card ig-tile" id="tile-reel-reach"><div class="ig-muted">Account raggiunti in media</div><span class="ig-num" data-draw="sum-reach" data-source="reel_summary" data-field="raggiunti_medi" data-row="0">—</span></div>
+      <div class="ig-card ig-tile" id="tile-reel-watch"><div class="ig-muted">Tempo medio di visione</div><span class="ig-num" data-draw="sum-watch" data-source="reel_summary" data-field="tempo_medio_s" data-row="0">—</span><span class="ig-muted">secondi a persona</span></div>
+      <div class="ig-card ig-tile" id="tile-reel-er"><div class="ig-muted">Interazione media</div><span class="ig-num" data-draw="sum-er" data-source="reel_summary" data-field="interazione_media" data-row="0">—</span><span class="ig-muted">interazioni ÷ raggiunti</span></div>
+      <div class="ig-card ig-tile" id="tile-reel-best"><div class="ig-muted">Il migliore</div><span class="ig-best" style="font-size:var(--cds-font-size-heading);display:block" data-draw="sum-best" data-source="reel_summary" data-field="migliore" data-row="0">—</span><span class="ig-muted"><span data-draw="sum-best-views" data-source="reel_summary" data-field="migliore_visual" data-row="0">—</span> visualizzazioni</span></div>
+    </div>
+    <div class="ig-card" id="card-themes" data-embeddable style="margin-top: var(--cds-gap-md)">
+      <h3>Cosa funziona meglio, per tema</h3>
+      <p class="ig-muted">Ultimi 12 contenuti divisi per tema in base a testo e hashtag. Visualizzazioni medie per contenuto.</p>
+      <div class="ig-chart" data-draw="chart-themes" data-source="theme_perf" style="min-height:120px"></div>
+      <div class="ig-tablewrap">
+        <table data-source="theme_perf" data-row-key="tema">
+          <thead><tr>
+            <th data-field="tema">Tema</th>
+            <th class="n" data-field="contenuti">Contenuti</th>
+            <th class="n" data-field="visual_medie">Visual. medie</th>
+            <th class="n" data-field="raggiunti_medi">Raggiunti medi</th>
+            <th class="n" data-field="condivisioni_medie">Condiv. medie</th>
+            <th class="n" data-field="tempo_medio_s">Visione media (s)</th>
+          </tr></thead>
+          <tbody data-draw="themes-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ig-card" id="card-reel-views" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>Visualizzazioni per contenuto (ultimi 12)</h3>
       <div class="ig-chart" data-draw="chart-reels" data-source="reels"></div>
     </div>
@@ -109,6 +158,8 @@
             <th class="n" data-field="commenti">Commenti</th>
             <th class="n" data-field="condivisioni">Condiv.</th>
             <th class="n" data-field="salvataggi">Salvati</th>
+            <th class="n" data-field="tempo_medio_s">Visione media (s)</th>
+            <th class="n" data-field="tempo_totale_min">Visione totale (min)</th>
             <th class="n" data-source="reel_er" data-field="interazione">Interazione</th>
           </tr></thead>
           <tbody data-draw="reels-table"></tbody>
@@ -138,7 +189,7 @@
     <div class="ig-grid2">
       <div class="ig-card" id="card-best-time" data-embeddable>
         <h3>Quando sono online i tuoi follower</h3>
-        <p class="ig-muted">Ora italiana, media della settimana.</p>
+        <p class="ig-muted">Ora italiana, media degli ultimi giorni disponibili.</p>
         <p style="margin:0">Fascia migliore per pubblicare: <span class="ig-best" data-draw="best-hour" data-source="best_hours" data-field="fascia" data-row="0">—</span></p>
         <div class="ig-chart" data-draw="chart-online" data-source="online"></div>
       </div>
@@ -155,6 +206,10 @@
         <h3>Città principali</h3>
         <div class="ig-chart" data-draw="chart-cities" data-source="audience"></div>
       </div>
+      <div class="ig-card" id="card-countries" data-embeddable>
+        <h3>Paesi principali</h3>
+        <div class="ig-chart" data-draw="chart-countries" data-source="audience"></div>
+      </div>
     </div>
   </section>
 
@@ -164,29 +219,20 @@
     <div class="ig-ideas" data-draw="ideas" data-source="ideas"></div>
   </section>
 
-  <section id="coda">
-    <h2>Coda di pubblicazione</h2>
-    <p class="ig-muted">Carica il video montato su Google Drive, incolla qui il link e scrivimi in chat “pubblica”. Preparo la caption, te la mostro e pubblico dopo il tuo ok.</p>
-    <div class="ig-card">
-      <form class="ig-form" id="queue-form">
-        <label>Titolo del video<input name="titolo" required maxlength="120"></label>
-        <label>Link Google Drive<input name="link" type="url" required placeholder="https://drive.google.com/…"></label>
-        <label>Quando vuoi pubblicarlo<input name="quando" type="date"></label>
-        <label style="grid-column: 1 / -1">Note per la caption (facoltative)<textarea name="note" maxlength="1000"></textarea></label>
-        <div><button class="ig-btn" type="submit">Aggiungi alla coda</button></div>
-      </form>
-      <p class="ig-msg" id="queue-ok" hidden>Aggiunto alla coda.</p>
-      <p class="ig-msg ig-fail" id="queue-err" hidden>Non è stato salvato. Riprova.</p>
-    </div>
-    <div class="ig-card ig-tablewrap" style="margin-top: var(--cds-gap-md)">
-      <table data-source="queue" data-row-key="id">
+  <section id="programmati">
+    <h2>Reel in programma</h2>
+    <p class="ig-muted">Per programmarne uno: carica il video su Google Drive e scrivimi in chat giorno e ora. Preparo il testo, te lo faccio approvare e lo aggiungo qui.</p>
+    <p data-read lang="it" style="margin:0 0 var(--cds-gap-sm)">Prossima uscita: <b data-draw="next-post" data-source="scheduled">—</b></p>
+    <div class="ig-card ig-tablewrap" id="card-scheduled">
+      <table data-source="scheduled" data-row-key="id">
         <thead><tr>
+          <th data-field="quando">Quando</th>
           <th data-field="titolo">Video</th>
-          <th data-field="quando">Data voluta</th>
-          <th data-field="note">Note</th>
+          <th data-field="caption">Testo</th>
+          <th data-field="dettagli">Formato</th>
           <th data-field="stato">Stato</th>
         </tr></thead>
-        <tbody data-draw="queue-table"></tbody>
+        <tbody data-draw="scheduled-table"></tbody>
       </table>
     </div>
   </section>
@@ -197,7 +243,7 @@
   (function () {
     const day = 864e5, now = Date.now();
     const f = (t) => new Date(t).toISOString().slice(0, 10);
-    dash.setParams({ until: f(now), since: f(now - 28 * day), puntil: f(now - 28 * day), psince: f(now - 56 * day) });
+    dash.setParams({ until: f(now), since: f(now - 28 * day), puntil: f(now - 28 * day), psince: f(now - 56 * day), osince: f(now - 8 * day) });
   })();
 
   window.igFmt = new Intl.NumberFormat('it-IT');
@@ -246,7 +292,7 @@
     g.append('text').attr('x', lw - 8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
       .text((d) => d.label).each(function (d) {
         let t = d.label; const self = d3.select(this);
-        while (this.getComputedTextLength() > lw - 10 && t.length > 4) { t = t.slice(0, -2); self.text(t + '…'); }
+        while (this.getComputedTextLength() > lw - 7 && t.length > 4) { t = t.slice(0, -2); self.text(t + '…'); }
       });
     g.append('rect').attr('x', lw).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(d.value)))
       .style('fill', (d) => d.highlight ? dash.colors[1] || dash.colors[0] : dash.colors[0])
@@ -270,7 +316,7 @@
   });
 
   dash.loader('reels', {
-    description: 'Una riga per contenuto, con le statistiche di Instagram (visualizzazioni, account raggiunti, salvataggi, condivisioni).',
+    description: 'Una riga per contenuto, con le statistiche di Instagram (visualizzazioni, account raggiunti, salvataggi, condivisioni, tempo di visione; i millisecondi diventano secondi e minuti).',
     fn: ({ answer }) => {
       const res = (answer && answer.data && answer.data.results) || [];
       const resp = res[0] && res[0].response;
@@ -290,10 +336,12 @@
           like: Number(m.like_count) || 0,
           commenti: Number(m.comments_count) || 0,
           condivisioni: Number.isFinite(ins.shares) ? ins.shares : null,
-          salvataggi: Number.isFinite(ins.saved) ? ins.saved : null
+          salvataggi: Number.isFinite(ins.saved) ? ins.saved : null,
+          tempo_medio_s: Number.isFinite(ins.ig_reels_avg_watch_time) ? Math.round(ins.ig_reels_avg_watch_time / 100) / 10 : null,
+          tempo_totale_min: Number.isFinite(ins.ig_reels_video_view_total_time) ? Math.round(ins.ig_reels_video_view_total_time / 60000) : null
         };
       });
-      return { columns: ['id', 'data', 'tipo', 'didascalia', 'link', 'visualizzazioni', 'copertura', 'like', 'commenti', 'condivisioni', 'salvataggi'], rows };
+      return { columns: ['id', 'data', 'tipo', 'didascalia', 'link', 'visualizzazioni', 'copertura', 'like', 'commenti', 'condivisioni', 'salvataggi', 'tempo_medio_s', 'tempo_totale_min'], rows };
     }
   });
 
@@ -329,25 +377,25 @@
     }
   });
 
-  dash.loader('kpi_now', { description: 'Totali del periodo: visualizzazioni, account raggiunti, visite al profilo, account che hanno interagito.', fn: ({ answer }) => {
+  dash.loader('kpi_now', { description: 'Totali degli ultimi 28 giorni: visualizzazioni, account raggiunti, visite al profilo, account che hanno interagito, like, commenti, condivisioni, salvataggi, risposte.', fn: ({ answer }) => {
     const res = (answer && answer.data && answer.data.results) || [];
     const resp = res[0] && res[0].response;
     if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
-    const row = { views: null, reach: null, profile_views: null, accounts_engaged: null };
+    const row = { views: null, reach: null, profile_views: null, accounts_engaged: null, total_interactions: null, likes: null, comments: null, shares: null, saves: null, replies: null };
     (resp.data.data || []).forEach((d) => { if (d.name in row && d.total_value) row[d.name] = Number(d.total_value.value); });
-    return { columns: ['views', 'reach', 'profile_views', 'accounts_engaged'], rows: [row] };
+    return { columns: Object.keys(row), rows: [row] };
   } });
   dash.loader('kpi_prev', { description: 'Gli stessi totali per i 28 giorni precedenti.', fn: ({ answer }) => {
     const res = (answer && answer.data && answer.data.results) || [];
     const resp = res[0] && res[0].response;
     if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
-    const row = { views: null, reach: null, profile_views: null, accounts_engaged: null };
+    const row = { views: null, reach: null, profile_views: null, accounts_engaged: null, total_interactions: null, likes: null, comments: null, shares: null, saves: null, replies: null };
     (resp.data.data || []).forEach((d) => { if (d.name in row && d.total_value) row[d.name] = Number(d.total_value.value); });
-    return { columns: ['views', 'reach', 'profile_views', 'accounts_engaged'], rows: [row] };
+    return { columns: Object.keys(row), rows: [row] };
   } });
 
   dash.loader('audience', {
-    description: 'Una riga per gruppo di follower: età, genere e città.',
+    description: 'Una riga per gruppo di follower: età, genere, città e paese.',
     fn: ({ answer }) => {
       const res = (answer && answer.data && answer.data.results) || [];
       if (!res.length) throw new Error((answer && answer.error) || 'Instagram non ha risposto');
@@ -367,16 +415,71 @@
   });
 
   dash.loader('online', {
-    description: 'Follower online per ora, come li dà Instagram (ora del Pacifico, 0–23).',
+    description: 'Follower online per ora (ora del Pacifico, 0–23), media dei giorni dell’ultima settimana per cui Instagram ha i dati.',
     fn: ({ answer }) => {
       const res = (answer && answer.data && answer.data.results) || [];
       const resp = res[0] && res[0].response;
       if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
       const m = (resp.data.data || []).find((d) => d.name === 'online_followers');
-      const vals = ((m && m.values) || []).filter((v) => v.value && Object.keys(v.value).length);
-      const last = vals[vals.length - 1];
-      const rows = last ? Object.keys(last.value).map((h) => ({ ora_pacifico: Number(h), follower: Number(last.value[h]) || 0 })).sort((a, b) => a.ora_pacifico - b.ora_pacifico) : [];
-      return { columns: ['ora_pacifico', 'follower'], rows };
+      const days = ((m && m.values) || []).filter((v) => v.value && Object.keys(v.value).length);
+      const sum = {};
+      days.forEach((v) => Object.keys(v.value).forEach((h) => { sum[h] = (sum[h] || 0) + (Number(v.value[h]) || 0); }));
+      const rows = Object.keys(sum).map((h) => ({ ora_pacifico: Number(h), follower: Math.round(sum[h] / days.length), giorni: days.length })).sort((a, b) => a.ora_pacifico - b.ora_pacifico);
+      return { columns: ['ora_pacifico', 'follower', 'giorni'], rows };
+    }
+  });
+
+  dash.loader('views_split', {
+    description: 'Visualizzazioni degli ultimi 28 giorni divise tra follower e non follower.',
+    fn: ({ answer }) => {
+      const res = (answer && answer.data && answer.data.results) || [];
+      const resp = res[0] && res[0].response;
+      if (!resp || !resp.successful || !resp.data) throw new Error((resp && resp.error) || (answer && answer.error) || 'Instagram non ha risposto');
+      const rows = [];
+      (resp.data.data || []).forEach((d) => ((d.total_value && d.total_value.breakdowns) || []).forEach((b) => (b.results || []).forEach((x) => {
+        const k = String((x.dimension_values || [])[0]);
+        rows.push({ tipo: k === 'FOLLOWER' ? 'Follower' : k === 'NON_FOLLOWER' ? 'Non follower' : k, visualizzazioni: Number(x.value) || 0 });
+      })));
+      return { columns: ['tipo', 'visualizzazioni'], rows };
+    }
+  });
+
+  dash.calc('views_split_pct', {
+    title: 'Quota di visualizzazioni da follower e non follower',
+    description: 'Visualizzazioni di ogni gruppo ÷ visualizzazioni totali.',
+    inputs: ['views_split'],
+    fn: (views_split) => {
+      const tot = views_split.reduce((s, r) => s + r.visualizzazioni, 0);
+      return views_split.map((r) => ({ tipo: r.tipo, visualizzazioni: r.visualizzazioni, quota: tot ? r.visualizzazioni / tot : null }));
+    }
+  });
+
+  dash.calc('theme_perf', {
+    title: 'Risultati medi per tema',
+    description: 'Contenuti raggruppati per tema in base alle parole nel testo (kite → Kitesurf; mtb, enduro, bike → MTB; gym, allenamento, trazioni, panca, esercizi → Palestra; il resto → Viaggi e altro), poi media di ogni statistica.',
+    inputs: ['reels'],
+    fn: (reels) => {
+      const theme = (c) => { c = String(c || '').toLowerCase(); if (/kite/.test(c)) return 'Kitesurf'; if (/mtb|enduro|bike|downhill|bici/.test(c)) return 'MTB'; if (/gym|allenament|trazion|panca|eserciz|massimale|upper body/.test(c)) return 'Palestra'; return 'Viaggi e altro'; };
+      const g = {};
+      reels.forEach((r) => { const t = theme(r.didascalia); (g[t] = g[t] || []).push(r); });
+      const avg = (a, k) => { const v = a.map((r) => r[k]).filter((x) => x != null); return v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : null; };
+      return Object.keys(g).map((t) => ({ tema: t, contenuti: g[t].length, visual_medie: Math.round(avg(g[t], 'visualizzazioni') || 0), raggiunti_medi: Math.round(avg(g[t], 'copertura') || 0), condivisioni_medie: avg(g[t], 'condivisioni'), tempo_medio_s: avg(g[t], 'tempo_medio_s') }))
+        .sort((a, b) => b.visual_medie - a.visual_medie);
+    }
+  });
+
+  dash.calc('reel_summary', {
+    title: 'Riepilogo dei Reel degli ultimi 90 giorni',
+    description: 'Solo i Reel pubblicati negli ultimi 90 giorni: quanti sono, medie di visualizzazioni, account raggiunti, tempo di visione e interazione ((like + commenti + condivisioni + salvataggi) ÷ raggiunti), e quello con più visualizzazioni.',
+    inputs: ['reels'],
+    fn: (reels) => {
+      const since = Date.now() - 90 * 864e5;
+      const r = reels.filter((x) => x.tipo === 'Reel' && new Date(x.data).getTime() >= since);
+      if (!r.length) return [{ reel: 0, visual_medie: null, raggiunti_medi: null, tempo_medio_s: null, interazione_media: null, migliore: null, migliore_visual: null }];
+      const avg = (k) => { const v = r.map((x) => x[k]).filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+      const ers = r.filter((x) => x.copertura).map((x) => ((x.like || 0) + (x.commenti || 0) + (x.condivisioni || 0) + (x.salvataggi || 0)) / x.copertura);
+      const best = r.slice().sort((a, b) => (b.visualizzazioni || 0) - (a.visualizzazioni || 0))[0];
+      return [{ reel: r.length, visual_medie: Math.round(avg('visualizzazioni') || 0), raggiunti_medi: Math.round(avg('copertura') || 0), tempo_medio_s: Math.round((avg('tempo_medio_s') || 0) * 10) / 10, interazione_media: ers.length ? ers.reduce((s, x) => s + x, 0) / ers.length : null, migliore: best.didascalia, migliore_visual: best.visualizzazioni }];
     }
   });
 
@@ -384,7 +487,7 @@
     title: 'Variazione sui 28 giorni precedenti',
     description: 'Per ogni totale: (ultimi 28 giorni − 28 precedenti) ÷ 28 precedenti.',
     inputs: ['kpi_now', 'kpi_prev'],
-    fn: (now, prev) => ['views', 'reach', 'profile_views', 'accounts_engaged'].map((k) => {
+    fn: (now, prev) => ['views', 'reach', 'profile_views', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies'].map((k) => {
       const a = now[0] ? now[0][k] : null, b = prev[0] ? prev[0][k] : null;
       return { metrica: k, ora: a, prima: b, variazione: (a == null || !b) ? null : (a - b) / b };
     })
@@ -421,6 +524,7 @@
     description: 'Le 3 ore consecutive (ora italiana, tra le 7 e le 23) con più follower online.',
     inputs: ['online_it'],
     fn: (online_it) => {
+      if (!online_it.length || !online_it.some((r) => r.follower > 0)) return [];
       const by = {}; online_it.forEach((r) => { by[r.ora] = r.follower; });
       let best = null;
       for (let h = 7; h <= 20; h++) {
@@ -446,6 +550,7 @@
   setNum('kpi-profile', 'kpi_now', 'profile_views');
   setNum('kpi-engaged', 'kpi_now', 'accounts_engaged');
   setNum('lead-views', 'kpi_now', 'views');
+  ['total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies'].forEach((k) => setNum('kpi-' + k, 'kpi_now', k));
 
   const chg = (name, metric) => dash.draw(name, (el) => {
     const d = dash.data('kpi_change');
@@ -456,6 +561,62 @@
     el.classList.add(r.variazione >= 0 ? 'ig-good' : 'ig-bad');
   });
   chg('chg-views', 'views'); chg('chg-reach', 'reach'); chg('chg-profile', 'profile_views'); chg('chg-engaged', 'accounts_engaged');
+  ['total_interactions', 'likes', 'comments', 'shares', 'saves', 'replies'].forEach((k) => chg('chg-' + k, k));
+
+  dash.draw('lead-nonfollower', (el) => {
+    const d = dash.data('views_split_pct');
+    const r = d.status === 'ok' && d.data ? d.data.find((x) => x.tipo === 'Non follower') : null;
+    el.textContent = r && r.quota != null ? igPct.format(r.quota) : '—';
+  });
+
+  dash.draw('chart-views-split', (el) => {
+    const d = dash.data('views_split_pct');
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a caricare questo dato.');
+    if (d.status !== 'ok' || !d.data) { el.replaceChildren(); return; }
+    igHBars(el, d.data.map((r) => ({ label: r.tipo, value: r.visualizzazioni, highlight: r.tipo === 'Non follower', tip: `${r.tipo}: ${igFmt.format(r.visualizzazioni)} visualizzazioni (${igPct.format(r.quota || 0)})` })),
+      { label: 'Visualizzazioni da follower e da non follower', fmt: (v) => igFmt.format(v) });
+  });
+
+  dash.draw('chart-interactions-mix', (el) => {
+    const d = dash.data('kpi_now');
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a caricare le interazioni.');
+    if (d.status !== 'ok' || !d.data[0]) { el.replaceChildren(); return; }
+    const r = d.data[0];
+    const rows = [['Like', 'likes'], ['Condivisioni', 'shares'], ['Commenti', 'comments'], ['Risposte storie', 'replies'], ['Salvataggi', 'saves']]
+      .map(([label, k]) => ({ label, value: r[k] || 0 }));
+    igHBars(el, rows, { label: 'Interazioni degli ultimi 28 giorni per tipo' });
+  });
+
+  const sumNum = (name, field, fmt) => dash.draw(name, (el) => {
+    const d = dash.data('reel_summary');
+    const v = d.status === 'ok' && d.data && d.data[0] ? d.data[0][field] : null;
+    el.textContent = v == null ? '—' : fmt(v);
+  });
+  sumNum('sum-count', 'reel', (v) => igFmt.format(v));
+  sumNum('sum-views', 'visual_medie', (v) => igFmt.format(v));
+  sumNum('sum-reach', 'raggiunti_medi', (v) => igFmt.format(v));
+  sumNum('sum-watch', 'tempo_medio_s', (v) => igFmt.format(v));
+  sumNum('sum-er', 'interazione_media', (v) => igPct.format(v));
+  sumNum('sum-best', 'migliore', (v) => String(v));
+  sumNum('sum-best-views', 'migliore_visual', (v) => igFmt.format(v));
+
+  dash.draw('chart-themes', (el) => {
+    const d = dash.data('theme_perf');
+    if (d.status === 'error') return igFail(el, 'Non sono riuscito a calcolare i temi.');
+    if (d.status !== 'ok' || !d.data) { el.replaceChildren(); return; }
+    igHBars(el, d.data.map((r) => ({ label: r.tema, value: r.visual_medie, tip: `${r.tema}: ${igFmt.format(r.visual_medie)} visualizzazioni medie su ${r.contenuti} contenuti` })), { label: 'Visualizzazioni medie per tema' });
+  });
+
+  dash.draw('themes-table', (tb) => {
+    const d = dash.data('theme_perf');
+    tb.replaceChildren();
+    if (d.status !== 'ok' || !d.data) return;
+    d.data.forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = r.tema;
+      tr.insertCell().textContent = r.tema;
+      ['contenuti', 'visual_medie', 'raggiunti_medi', 'condivisioni_medie', 'tempo_medio_s'].forEach((k) => { const td = tr.insertCell(); td.className = 'n'; td.textContent = r[k] == null ? '—' : igFmt.format(r[k]); });
+    });
+  });
 
   dash.draw('lead-change', (el) => {
     const d = dash.data('kpi_change');
@@ -513,7 +674,7 @@
   dash.draw('reels-table', (tb) => {
     const d = dash.data('reels'), er = dash.data('reel_er');
     tb.replaceChildren();
-    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare i contenuti.'; return; }
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 11; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare i contenuti.'; return; }
     if (d.status !== 'ok') return;
     const erBy = {}; (er.status === 'ok' && er.data ? er.data : []).forEach((r) => { erBy[r.id] = r.interazione; });
     d.data.forEach((r) => {
@@ -521,7 +682,7 @@
       tr.insertCell().textContent = igDateY.format(new Date(r.data));
       const c = tr.insertCell();
       if (/^https:\/\//.test(r.link)) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.didascalia; c.append(a); } else c.textContent = r.didascalia;
-      ['visualizzazioni', 'copertura', 'like', 'commenti', 'condivisioni', 'salvataggi'].forEach((k) => { const td = tr.insertCell(); td.className = 'n'; td.textContent = r[k] == null ? '—' : igFmt.format(r[k]); });
+      ['visualizzazioni', 'copertura', 'like', 'commenti', 'condivisioni', 'salvataggi', 'tempo_medio_s', 'tempo_totale_min'].forEach((k) => { const td = tr.insertCell(); td.className = 'n'; td.textContent = r[k] == null ? '—' : igFmt.format(r[k]); });
       const td = tr.insertCell(); td.className = 'n'; td.textContent = erBy[r.id] == null ? '—' : igPct.format(erBy[r.id]);
     });
   });
@@ -552,6 +713,7 @@
     const d = dash.data('online_it'), b = dash.data('best_hours');
     if (d.status === 'error') return igFail(el, 'Non sono riuscito a caricare gli orari.');
     if (d.status !== 'ok' || !d.data) { el.replaceChildren(); return; }
+    if (!d.data.length) return igFail(el, 'Instagram non ha ancora i dati degli orari per questa settimana.');
     el.replaceChildren();
     const rows = d.data, best = b.status === 'ok' && b.data && b.data[0] ? b.data[0].inizio : -1;
     const W = el.clientWidth || 300, H = 180, m = { t: 10, r: 4, b: 22, l: 36 };
@@ -578,11 +740,14 @@
     const tot = d3.sum(rows, (r) => r.follower) || 1;
     if (opts.sort) rows = rows.slice().sort((a, b) => b.follower - a.follower).slice(0, opts.top || 99);
     const names = { F: 'Donne', M: 'Uomini', U: 'Non indicato' };
-    igHBars(el, rows.map((r) => ({ label: names[r.gruppo] || r.gruppo.replace(/, Lazio$/, ''), value: r.follower, tip: `${r.gruppo}: ${igFmt.format(r.follower)} follower (${igPct.format(r.follower / tot)})` })), { label: opts.label });
+    let region = null; try { region = new Intl.DisplayNames(['it'], { type: 'region' }); } catch (e) {}
+    const label = (g) => names[g] || (dim === 'country' && region && /^[A-Z]{2}$/.test(g) ? region.of(g) : g.replace(/, Lazio$/, ''));
+    igHBars(el, rows.map((r) => ({ label: label(r.gruppo), value: r.follower, tip: `${r.gruppo}: ${igFmt.format(r.follower)} follower (${igPct.format(r.follower / tot)})` })), { label: opts.label });
   });
   audienceDraw('chart-age', 'age', { label: 'Follower per fascia d’età' });
   audienceDraw('chart-gender', 'gender', { label: 'Follower per genere', sort: true });
   audienceDraw('chart-cities', 'city', { label: 'Le 8 città con più follower', sort: true, top: 8 });
+  audienceDraw('chart-countries', 'country', { label: 'I 6 paesi con più follower', sort: true, top: 6 });
 
   dash.draw('ideas', (el) => {
     const d = dash.data('ideas');
@@ -604,40 +769,32 @@
     });
   });
 
-  dash.draw('queue-table', (tb) => {
-    const d = dash.data('queue');
-    tb.replaceChildren();
-    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare la coda.'; return; }
-    if (d.status !== 'ok') return;
-    if (!d.data.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'ig-muted'; td.textContent = 'La coda è vuota. Aggiungi il primo video con il modulo qui sopra.'; return; }
-    d.data.slice().sort((a, b) => String(b.creato || '').localeCompare(String(a.creato || ''))).forEach((r) => {
-      const tr = tb.insertRow(); tr.dataset.key = r.id;
-      const c = tr.insertCell();
-      if (/^https:\/\//.test(r.link || '')) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.titolo; c.append(a); } else c.textContent = r.titolo || '';
-      tr.insertCell().textContent = r.quando ? igDateY.format(new Date(r.quando + 'T12:00:00Z')) : '—';
-      tr.insertCell().textContent = r.note || '';
-      const s = tr.insertCell(); const b = document.createElement('span'); b.className = 'ig-badge ' + (r.stato === 'Pubblicato' ? 'ok' : 'todo'); b.textContent = r.stato || 'Da pubblicare'; s.append(b);
-    });
+
+  const igWhen = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+
+  dash.draw('next-post', (el) => {
+    const d = dash.data('scheduled');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const next = d.data.filter((r) => r.stato === 'Programmato' && new Date(r.quando).getTime() > Date.now() - 36e5).sort((a, b) => (a.quando < b.quando ? -1 : 1))[0];
+    el.textContent = next ? `${igWhen.format(new Date(next.quando))} · ${next.titolo}` : 'nessun Reel in programma';
   });
 
-  document.querySelectorAll('#queue-form').forEach((form) => {
-    form.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const f = new FormData(form);
-      const link = String(f.get('link') || '').trim();
-      let ok = /^https:\/\//.test(link);
-      if (ok) {
-        try {
-          const db = await claude.use('db');
-          await db.collection('data/team/queue').add({
-            titolo: String(f.get('titolo') || '').trim(), link, quando: String(f.get('quando') || ''),
-            note: String(f.get('note') || '').trim(), stato: 'Da pubblicare', creato: new Date().toISOString()
-          });
-          form.reset();
-        } catch (e) { ok = false; }
-      }
-      document.querySelectorAll('#queue-ok').forEach((p) => { p.hidden = !ok; });
-      document.querySelectorAll('#queue-err').forEach((p) => { p.hidden = ok; });
+  dash.draw('scheduled-table', (tb) => {
+    const d = dash.data('scheduled');
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = 'ig-fail'; td.textContent = 'Non sono riuscito a caricare i Reel in programma.'; return; }
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = 'ig-muted'; td.textContent = 'Nessun Reel in programma.'; return; }
+    d.data.slice().sort((a, b) => (a.quando < b.quando ? 1 : -1)).forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = r.id;
+      tr.insertCell().textContent = r.quando ? igWhen.format(new Date(r.quando)) : '—';
+      const v = tr.insertCell();
+      if (/^https:\/\//.test(r.video || '')) { const a = document.createElement('a'); a.href = r.video; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.titolo || 'Video'; v.append(a); } else v.textContent = r.titolo || '';
+      const c = tr.insertCell(); c.className = 'cap'; c.textContent = r.caption || '';
+      tr.insertCell().textContent = r.dettagli || '';
+      const s = tr.insertCell();
+      if (/^https:\/\//.test(r.link || '')) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'ig-badge ok'; a.textContent = r.stato || 'Pubblicato'; s.append(a); }
+      else { const b = document.createElement('span'); b.className = 'ig-badge ' + (r.stato === 'Pubblicato' ? 'ok' : 'todo'); b.textContent = r.stato || 'Programmato'; s.append(b); }
     });
   });
 </script>
